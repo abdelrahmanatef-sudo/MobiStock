@@ -92,13 +92,28 @@ $('downloadDeviceTemplateBtn').onclick=()=>{
   try{
     if(typeof XLSX==='undefined')throw Error('مكتبة Excel لم يتم تحميلها، حدّث الصفحة وحاول مرة أخرى');
     const wb=XLSX.utils.book_new();
-    const products=[];
-    const devices=[];
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(products),'الأصناف');
-    XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(devices),'الأجهزة');
+    const products=[['كود الصنف','اسم الصنف','التصنيف','السعر','النوع','الكمية']];
+    const devices=[['كود الصنف','اسم الصنف','السيريال','الحالة','تاريخ البيع','تاريخ انتهاء الضمان','سعر الشراء','الموديل','المساحة','صحة البطارية','الضريبة','سعر الجهاز','تاريخ آخر حركة']];
+    const instructions=[
+      ['تعليمات تعبئة قالب MobiStock'],
+      ['ورقة الأصناف: أضف كل نوع/موديل مرة واحدة.'],
+      ['النوع: أجهزة بسيريال للأجهزة الفردية، أو كمية للأصناف التي تدار بالكمية.'],
+      ['ورقة الأجهزة: كل جهاز في صف مستقل، واكتب السيريال والموديل والمساحة والبطارية والضريبة والأسعار والحالة.'],
+      ['كود الصنف في ورقة الأجهزة يجب أن يطابق كود الصنف في ورقة الأصناف.'],
+      ['الحالة: متاح أو مباع. الضريبة: نعم أو لا. صحة البطارية من 0 إلى 100.'],
+      ['التواريخ بصيغة YYYY-MM-DD. اترك الخانات غير المستخدمة فارغة.'],
+      ['لا تحذف أسماء الأعمدة ولا تغيّر ترتيبها.']
+    ];
+    const ps=XLSX.utils.aoa_to_sheet(products), ds=XLSX.utils.aoa_to_sheet(devices), ins=XLSX.utils.aoa_to_sheet(instructions);
+    ps['!cols']=[{wch:18},{wch:26},{wch:18},{wch:14},{wch:20},{wch:12}];
+    ds['!cols']=[{wch:18},{wch:24},{wch:24},{wch:14},{wch:16},{wch:22},{wch:16},{wch:24},{wch:16},{wch:18},{wch:14},{wch:16},{wch:20}];
+    ins['!cols']=[{wch:100}];
+    XLSX.utils.book_append_sheet(wb,ps,'الأصناف');
+    XLSX.utils.book_append_sheet(wb,ds,'الأجهزة');
+    XLSX.utils.book_append_sheet(wb,ins,'تعليمات');
     const slug=(me.tenant_slug||me.tenant_name||'MobiStock').toString().replace(/[^a-z0-9_-]/gi,'_');
     XLSX.writeFile(wb,'MobiStock_'+slug+'_Import_Template.xlsx');
-    msg('devicesMsg','تم تنزيل القالب الفارغ. أضف الأصناف في ورقة الأصناف والأجهزة في ورقة الأجهزة، واجعل كود الصنف متطابقًا بين الورقتين.',true);
+    msg('devicesMsg','تم تنزيل قالب Excel بالأعمدة المطلوبة وتعليمات التعبئة.',true);
   }catch(e){msg('devicesMsg',e.message)}
 };
 let deviceProducts=[],deviceRows=[];
