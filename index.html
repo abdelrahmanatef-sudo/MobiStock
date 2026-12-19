@@ -92,13 +92,13 @@ $('downloadDeviceTemplateBtn').onclick=()=>{
   try{
     if(typeof XLSX==='undefined')throw Error('مكتبة Excel لم يتم تحميلها، حدّث الصفحة وحاول مرة أخرى');
     const wb=XLSX.utils.book_new();
-    const products=[{'كود الصنف':'IPH-001','اسم الصنف':'iPhone 13 Pro','التصنيف':'iPhone','السعر':0,'النوع':'أجهزة بسيريال','الكمية':0}];
-    const devices=[{'كود الصنف':'IPH-001','السيريال':'اكتب السيريال هنا','الحالة':'متاح','تاريخ البيع':'','تاريخ انتهاء الضمان':'','سعر الشراء':'','الموديل':'iPhone 13 Pro','المساحة':'256GB','صحة البطارية':90,'الضريبة':'لا','سعر الجهاز':0,'تاريخ آخر حركة':'2026-12-19'}];
+    const products=[];
+    const devices=[];
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(products),'الأصناف');
     XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(devices),'الأجهزة');
     const slug=(me.tenant_slug||me.tenant_name||'MobiStock').toString().replace(/[^a-z0-9_-]/gi,'_');
     XLSX.writeFile(wb,'MobiStock_'+slug+'_Import_Template.xlsx');
-    msg('devicesMsg','تم تنزيل قالب Excel. احذف صف المثال قبل استيراد بياناتك، واستبدل كود الصنف بكود صنف موجود عندك.',true);
+    msg('devicesMsg','تم تنزيل القالب الفارغ. أضف الأصناف في ورقة الأصناف والأجهزة في ورقة الأجهزة، واجعل كود الصنف متطابقًا بين الورقتين.',true);
   }catch(e){msg('devicesMsg',e.message)}
 };
 let deviceProducts=[],deviceRows=[];
