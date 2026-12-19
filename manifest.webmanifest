@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "MobiStock - إدارة المخزون",
+  "short_name": "MobiStock",
+  "description": "نظام إدارة المخزون والمحلات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f3f6fb",
+  "theme_color": "#10233f",
+  "icons": [
+    {"src": "/icons/mobistock.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"},
+    {"src": "/icons/mobistock.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable"}
+  ]
+}
