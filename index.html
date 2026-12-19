@@ -54,7 +54,7 @@ html,body{touch-action:pan-x pan-y}button,a,input,select,textarea,[role="button"
 </div>
 <div class="row" style="margin-top:14px"><button id="saveDeviceBtn">حفظ الجهاز</button><button class="secondary" id="cancelDeviceBtn">إلغاء</button></div><div id="deviceMsg"></div>
 </div>
-<div class="card section"><div class="formgrid"><div><label>اختيار الصنف / الموديل</label><select id="deviceFilterProduct"></select></div><div><label>بحث بالسيريال أو الموديل</label><input id="deviceSearch" placeholder="اكتب السيريال أو اسم الموديل"></div><div><label>المساحة</label><select id="deviceFilterStorage"><option value="">كل المساحات</option></select></div><div><label>الحالة</label><select id="deviceFilterStatus"><option value="">كل الحالات</option><option value="in_stock">متاح بالمخزون</option><option value="sold">مباع</option></select></div></div><div class="between" style="margin-top:12px"><span id="deviceResultCount" class="muted">—</span><button class="secondary" id="exportDevicesBtn">تصدير النتائج إلى Excel</button></div></div>
+<div class="card section"><div class="formgrid"><div><label>الموديل</label><select id="deviceFilterModel"><option value="">كل الموديلات</option></select></div><div><label>بحث بالسيريال أو الموديل</label><input id="deviceSearch" placeholder="اكتب السيريال أو اسم الموديل"></div><div><label>المساحة</label><select id="deviceFilterStorage"><option value="">كل المساحات</option></select></div><div><label>الحالة</label><select id="deviceFilterStatus"><option value="">كل الحالات</option><option value="in_stock">متاح بالمخزون</option><option value="sold">مباع</option></select></div></div><div class="between" style="margin-top:12px"><span id="deviceResultCount" class="muted">—</span><button class="secondary" id="exportDevicesBtn">تصدير النتائج إلى Excel</button></div></div>
 <div class="tablewrap section"><table style="min-width:1000px"><thead><tr><th>كود النوع</th><th>الموديل</th><th>السيريال</th><th>المساحة</th><th>البطارية</th><th>الضريبة</th><th>السعر</th><th>آخر حركة</th><th>الحالة</th><th>تعديل</th></tr></thead><tbody id="devicesBody"></tbody></table></div>
 <div id="devicesMsg" class="muted"></div>
 </div>
@@ -109,17 +109,18 @@ async function loadDeviceProducts(){
     deviceProducts=(await rpc('ms_products',{t:token,q:''})).filter(p=>p.kind==='dev');
     const options=deviceProducts.map(p=>'<option value="'+p.id+'">'+esc(p.code)+' — '+esc(p.name)+'</option>').join('');
     $('deviceProduct').innerHTML=options||'<option value="">لا توجد أصناف أجهزة بسيريال</option>';
-    $('deviceFilterProduct').innerHTML='<option value="">كل الأجهزة</option>'+options;
-    await loadDeviceRows($('deviceFilterProduct').value||'');
+    await loadDeviceRows();
   }catch(e){msg('devicesMsg',e.message)}
 }
-async function loadDeviceRows(productId){
+async function loadDeviceRows(){
   try{
-    const list=productId?deviceProducts.filter(p=>String(p.id)===String(productId)):deviceProducts;
+    const list=deviceProducts;
     const all=[];
     for(const p of list){const d=await rpc('ms_product',{t:token,p_id:p.id});(d?.serial_details||[]).forEach(x=>all.push({...x,product_id:p.id,code:p.code,product_name:p.name}));}
     deviceRows=all;
     deviceRows=all;
+    const models=[...new Set(all.map(x=>(x.model||x.product_name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en'));
+    $('deviceFilterModel').innerHTML='<option value="">كل الموديلات</option>'+models.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
     const storages=[...new Set(all.map(x=>(x.storage||'').trim()).filter(Boolean))].sort();
     $('deviceFilterStorage').innerHTML='<option value="">كل المساحات</option>'+storages.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
     renderDeviceRows();
@@ -127,22 +128,23 @@ async function loadDeviceRows(productId){
 }
 function renderDeviceRows(){
   const q=($('deviceSearch').value||'').trim().toLowerCase();
+  const model=$('deviceFilterModel').value;
   const storage=$('deviceFilterStorage').value;
   const status=$('deviceFilterStatus').value;
   const rows=deviceRows.filter(x=>{
     const hay=[x.serial,x.model,x.product_name,x.code].join(' ').toLowerCase();
-    return (!q||hay.includes(q))&&(!storage||(x.storage||'').trim()===storage)&&(!status||x.status===status);
+    return (!model||(x.model||x.product_name||'').trim()===model)&&(!q||hay.includes(q))&&(!storage||(x.storage||'').trim()===storage)&&(!status||x.status===status);
   });
   $('deviceResultCount').textContent='عدد الأجهزة: '+rows.length+' من '+deviceRows.length;
   $('devicesBody').innerHTML=rows.map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.model||x.product_name)+'</td><td><b>'+esc(x.serial)+'</b></td><td>'+esc(x.storage||'—')+'</td><td>'+(x.battery===null||x.battery===undefined?'—':esc(x.battery)+'%')+'</td><td>'+(x.tax?'عليه ضريبة':'بدون ضريبة')+'</td><td>'+esc(x.device_price??'—')+'</td><td>'+esc(x.last_movement||'—')+'</td><td>'+(x.status==='sold'?'مباع':'متاح')+'</td><td><button class="secondary" data-device-edit="'+x.id+'">تعديل</button></td></tr>').join('')||'<tr><td colspan="10" class="empty">لا توجد أجهزة مطابقة للفلاتر</td></tr>';
   $('devicesBody').querySelectorAll('[data-device-edit]').forEach(b=>b.onclick=()=>editDevice(Number(b.dataset.deviceEdit)));
 }
-['deviceSearch','deviceFilterStorage','deviceFilterStatus'].forEach(id=>$(id).addEventListener(id==='deviceSearch'?'input':'change',renderDeviceRows));
+['deviceFilterModel','deviceSearch','deviceFilterStorage','deviceFilterStatus'].forEach(id=>$(id).addEventListener(id==='deviceSearch'?'input':'change',renderDeviceRows));
 $('exportDevicesBtn').onclick=()=>{
   try{
     if(typeof XLSX==='undefined')throw Error('مكتبة Excel غير متاحة');
-    const q=($('deviceSearch').value||'').trim().toLowerCase(),storage=$('deviceFilterStorage').value,status=$('deviceFilterStatus').value;
-    const rows=deviceRows.filter(x=>[x.serial,x.model,x.product_name,x.code].join(' ').toLowerCase().includes(q)&&(!storage||(x.storage||'').trim()===storage)&&(!status||x.status===status));
+    const q=($('deviceSearch').value||'').trim().toLowerCase(),model=$('deviceFilterModel').value,storage=$('deviceFilterStorage').value,status=$('deviceFilterStatus').value;
+    const rows=deviceRows.filter(x=>(!model||(x.model||x.product_name||'').trim()===model)&&[x.serial,x.model,x.product_name,x.code].join(' ').toLowerCase().includes(q)&&(!storage||(x.storage||'').trim()===storage)&&(!status||x.status===status));
     const data=[['كود النوع','الموديل','السيريال','المساحة','صحة البطارية','الضريبة','السعر','آخر حركة','الحالة'],...rows.map(x=>[x.code,x.model||x.product_name,x.serial,x.storage,x.battery,x.tax?'عليه ضريبة':'بدون ضريبة',x.device_price,x.last_movement,x.status==='sold'?'مباع':'متاح'])];
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(data),'الأجهزة');
     XLSX.writeFile(wb,'MobiStock_Devices_Filtered.xlsx');
@@ -165,7 +167,7 @@ function editDevice(id){
 }
 $('newDeviceBtn').onclick=()=>{resetDeviceEditor();show('deviceEditor',true);};
 $('cancelDeviceBtn').onclick=resetDeviceEditor;
-$('deviceFilterProduct').onchange=()=>loadDeviceRows($('deviceFilterProduct').value);
+$('deviceFilterModel').onchange=renderDeviceRows;
 $('saveDeviceBtn').onclick=async()=>{
   try{
     if(me?.role!=='admin')throw Error('إدارة الأجهزة متاحة لمدير المحل فقط');
