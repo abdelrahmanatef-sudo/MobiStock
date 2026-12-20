@@ -388,16 +388,32 @@ function renderDailyCountInputs(){
  const serialMode=dailyCountMode==='serial';
  $('dailyCountProducts').innerHTML=dailyProducts.map(p=>{
   if(p.kind==='dev'&&serialMode){
-   const devices=p.dailySerialDetails||[];const checked=p.dailyCheckedSerials||[];const count=checked.length;
-   const rows=devices.map((d,i)=>{const serial=String(d.serial||'');const isChecked=checked.includes(serial);const details=[d.model||p.name,d.storage,d.battery!=null?d.battery+'% بطارية':null,d.tax?'عليه ضريبة':'بدون ضريبة'].filter(Boolean).join(' · ');
-    return '<label class="count-device-row"><input type="checkbox" data-daily-present="'+p.id+'" value="'+esc(serial)+'" '+(isChecked?'checked':'')+'><span class="count-device-main"><span class="count-device-serial">'+esc(serial)+'</span><span class="count-device-code">الكود: '+esc(d.code||p.code||'—')+'</span><span class="count-device-meta">'+esc(details)+'</span></span><span class="count-device-check">'+(isChecked?'موجود ✓':'')+'</span></label>';
-   }).join('');
-   return '<article class="count-model-card"><button type="button" class="count-model-head" data-count-model-toggle="'+p.id+'"><span><b>'+esc(p.name)+'</b><span class="count-model-progress" data-count-progress="'+p.id+'">'+count+' من '+devices.length+' موجود</span></span><span class="count-model-qty">'+devices.length+' جهاز　⌄</span></button><div class="count-device-list hidden" data-count-model-list="'+p.id+'">'+(rows||'<div class="empty">لا توجد أجهزة متاحة لهذا الموديل.</div>')+'</div></article>';
+   const devices=p.dailySerialDetails||[];
+   return '<article class="count-model-card"><button type="button" class="count-model-head" data-count-model-toggle="'+p.id+'"><span><b>'+esc(p.name)+'</b><span class="count-model-progress" data-count-progress="'+p.id+'">0 من '+devices.length+' موجود</span></span><span class="count-model-qty">'+devices.length+' جهاز　⌄</span></button><div class="count-device-list hidden" data-count-model-list="'+p.id+'"></div></article>';
   }
   return '<article class="product-card" style="cursor:default"><h3>'+esc(p.name)+'</h3><div class="meta">كود النوع: '+esc(p.code)+' · صنف بالكميات</div><label>العدد الفعلي الموجود</label><input data-daily-qty="'+p.id+'" type="number" min="0" step="1" value="'+esc(p.qty??0)+'"></article>';
  }).join('')||'<div class="empty">لا توجد أصناف مسجلة في المحل.</div>';
- $('dailyCountProducts').querySelectorAll('[data-count-model-toggle]').forEach(b=>b.onclick=()=>{const id=b.dataset.countModelToggle;const list=$('dailyCountProducts').querySelector('[data-count-model-list="'+id+'"]');list?.classList.toggle('hidden')});
- $('dailyCountProducts').querySelectorAll('[data-daily-present]').forEach(cb=>cb.onchange=()=>{const id=Number(cb.dataset.dailyPresent),p=dailyProducts.find(x=>Number(x.id)===id);if(!p)return;const selected=[...$('dailyCountProducts').querySelectorAll('[data-daily-present="'+id+'"]:checked')].map(x=>x.value);p.dailyCheckedSerials=selected;const progress=$('dailyCountProducts').querySelector('[data-count-progress="'+id+'"]');if(progress)progress.textContent=selected.length+' من '+(p.dailySerialDetails||[]).length+' موجود';const mark=cb.closest('.count-device-row')?.querySelector('.count-device-check');if(mark)mark.textContent=cb.checked?'موجود ✓':''});
+ $('dailyCountProducts').querySelectorAll('[data-count-model-toggle]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.countModelToggle,p=dailyProducts.find(x=>String(x.id)===String(id));
+  const list=$('dailyCountProducts').querySelector('[data-count-model-list="'+id+'"]');if(!list||!p)return;
+  if(!list.dataset.loaded){
+   const devices=p.dailySerialDetails||[];
+   list.innerHTML=devices.map(d=>{
+    const serial=String(d.serial||''),details=[d.model||p.name,d.storage,d.battery!=null?d.battery+'% بطارية':null,d.tax?'عليه ضريبة':'بدون ضريبة'].filter(Boolean).join(' · ');
+    return '<label class="count-device-row"><input type="checkbox" data-daily-present="'+p.id+'" value="'+esc(serial)+'"><span class="count-device-main"><span class="count-device-serial">'+esc(serial)+'</span><span class="count-device-code">الكود: '+esc(d.code||p.code||'—')+'</span><span class="count-device-meta">'+esc(details)+'</span></span><span class="count-device-check"></span></label>';
+   }).join('')||'<div class="empty">لا توجد أجهزة متاحة لهذا الموديل.</div>';
+   list.dataset.loaded='1';
+   list.querySelectorAll('[data-daily-present]').forEach(cb=>cb.onchange=()=>{
+    const pid=Number(cb.dataset.dailyPresent),prod=dailyProducts.find(x=>Number(x.id)===pid);if(!prod)return;
+    const selected=[...$('dailyCountProducts').querySelectorAll('[data-daily-present="'+pid+'"]:checked')].map(x=>x.value);
+    prod.dailyCheckedSerials=selected;
+    const progress=$('dailyCountProducts').querySelector('[data-count-progress="'+pid+'"]');
+    if(progress)progress.textContent=selected.length+' من '+(prod.dailySerialDetails||[]).length+' موجود';
+    const mark=cb.closest('.count-device-row')?.querySelector('.count-device-check');if(mark)mark.textContent=cb.checked?'موجود ✓':'';
+   });
+  }
+  list.classList.toggle('hidden');
+ });
 }
 function renderAssignedStaffStatus(list){
  const a=Array.isArray(list)?list:[];
