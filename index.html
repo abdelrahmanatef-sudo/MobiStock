@@ -268,8 +268,16 @@ async function loadDeviceRows(){
     for(const p of list){const d=await rpc('ms_product',{t:token,p_id:p.id});(d?.serial_details||[]).forEach(x=>all.push({...x,product_id:p.id,code:p.code,product_name:p.name,product_category:p.category,product_price:p.price}));}
     deviceRows=all;
     deviceRows=all;
-    const models=[...new Set(all.map(x=>(x.model||x.product_name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'en'));
-    $('deviceFilterModel').innerHTML='<option value="">كل الموديلات</option>'+models.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+    const selectedModelKey=$('deviceFilterModel').value;
+    const modelLabels=new Map();
+    all.forEach(x=>{
+      const label=String(x.model||x.product_name||'').trim();
+      const key=deviceModelKey(label);
+      if(key)modelLabels.set(key,modelLabels.has(key)?preferModelLabel(modelLabels.get(key),label):label);
+    });
+    const models=[...modelLabels.entries()].sort((a,b)=>a[1].localeCompare(b[1],'en'));
+    $('deviceFilterModel').innerHTML='<option value="">كل الموديلات</option>'+models.map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');
+    if(selectedModelKey&&modelLabels.has(selectedModelKey))$('deviceFilterModel').value=selectedModelKey;
     const storages=[...new Set(all.map(x=>(x.storage||'').trim()).filter(Boolean))].sort();
     $('deviceFilterStorage').innerHTML='<option value="">كل المساحات</option>'+storages.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
     renderDeviceRows();
@@ -282,7 +290,7 @@ function renderDeviceRows(){
   const status=$('deviceFilterStatus').value;
   const rows=deviceRows.filter(x=>{
     const hay=[x.serial,x.model,x.product_name,x.code].join(' ').toLowerCase();
-    return (!model||(x.model||x.product_name||'').trim()===model)&&(!q||hay.includes(q))&&(!storage||(x.storage||'').trim()===storage)&&(!status||x.status===status);
+    return (!model||deviceModelKey(x.model||x.product_name||'')===model)&&(!q||hay.includes(q))&&(!storage||(x.storage||'').trim()===storage)&&(!status||x.status===status);
   });
   $('deviceResultCount').textContent='عدد الأجهزة: '+rows.length+' من '+deviceRows.length;
   $('devicesBody').innerHTML=rows.map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.model||x.product_name)+'</td><td>'+esc(x.color||'—')+'</td><td><b>'+esc(x.serial)+'</b></td><td>'+esc(x.storage||'—')+'</td><td>'+(x.battery===null||x.battery===undefined?'—':esc(x.battery)+'%')+'</td><td>'+(x.tax?'عليه ضريبة':'بدون ضريبة')+'</td><td>'+esc(x.device_price??'—')+'</td><td>'+esc(x.last_movement||'—')+'</td><td>'+(x.status==='sold'?'مباع':'متاح')+'</td><td><button class="secondary" data-device-edit="'+x.id+'">تعديل</button> <button class="danger" data-device-archive="'+x.id+'">حذف</button></td></tr>').join('')||'<tr><td colspan="11" class="empty">لا توجد أجهزة مطابقة للفلاتر</td></tr>';
