@@ -548,7 +548,21 @@ $('saveProductBtn').onclick=async()=>{try{if(me?.role!=='admin')throw Error('ه�
 $('changePasswordBtn').onclick=async()=>{try{const oldPass=$('oldPassword').value,newPass=$('newPassword').value,confirm=$('confirmPassword').value;if(!oldPass||!newPass||!confirm)throw Error('اكمل حقول كلمة المرور');if(newPass.length<6)throw Error('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف');if(newPass!==confirm)throw Error('تأكيد كلمة المرور غير مطابق');await rpc('ms_change_password',{t:token,p_old_pass:oldPass,p_new_pass:newPass});['oldPassword','newPassword','confirmPassword'].forEach(id=>$(id).value='');msg('passwordMsg','تم تغيير كلمة المرور بنجاح',true);}catch(e){const messages={wrong_current_password:'كلمة المرور الحالية غير صحيحة',weak_password:'كلمة المرور الجديدة قصيرة جداً',unauthorized:'انتهت الجلسة، سجل الدخول مرة أخرى'};msg('passwordMsg',messages[e.message]||e.message)}};
 $('cancelStaffEdit').onclick=()=>show('staffEditor',false);$('saveStaffEdit').onclick=async()=>{try{const username=$('editStaffUsername').value,pass=$('editStaffPass').value,name=$('editStaffName').value.trim(),active=$('editStaffActive').value==='true';if(pass&&pass.length<6)throw Error('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف');await rpc('ms_admin_user_save',{t:token,p_user:username,p_pass:pass,p_name:name,p_role:'staff',p_active:active});$('editStaffPass').value='';msg('staffEditMsg','تم حفظ تعديلات الموظف بنجاح.',true);await loadUsers()}catch(e){const map={weak_password:'كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف',forbidden:'ليس لديك صلاحية تعديل المستخدمين',cannot_manage_admin:'لا يمكن تعديل حساب مدير المحل'};msg('staffEditMsg',map[e.message]||e.message)}};
 $('addStaff').onclick=async()=>{try{await rpc('ms_admin_user_save',{t:token,p_user:$('staffUser').value,p_pass:$('staffPass').value,p_name:$('staffName').value,p_role:'staff',p_active:true});msg('usersMsg','تمت إضافة الموظف',true);['staffUser','staffName','staffPass'].forEach(x=>$(x).value='');await loadUsers()}catch(e){msg('usersMsg',e.message)}};
-setInterval(async()=>{try{if(token&&!$('countsPane').classList.contains('hidden'))await loadCounts()}catch{}},12000);
-document.addEventListener('visibilitychange',async()=>{try{if(!document.hidden&&token&&!$('countsPane').classList.contains('hidden'))await loadCounts()}catch{}});
+function hasUnsavedDailyCountEdits(){
+ const ids=['newReqCode','newReqModel','newReqSerial','newReqStorage','newReqBattery','newReqPrice','newReqCost','newReqMovement'];
+ if(ids.some(id=>$(id)?.value?.trim()))return true;
+ for(const p of dailyProducts){
+  if(p.kind==='dev'&&dailyCountMode==='serial'){
+   const el=$('dailyCountProducts').querySelector('[data-daily-serials="'+p.id+'"]');
+   if(el&&(el.value||'')!==(p.dailySerials||[]).join('\\n'))return true;
+  }else if(p.kind!=='dev'||dailyCountMode==='total'){
+   const el=$('dailyCountProducts').querySelector('[data-daily-qty="'+p.id+'"]');
+   if(el&&Number(el.value)!==Number(p.qty??0))return true;
+  }
+ }
+ return false;
+}
+setInterval(async()=>{try{if(token&&!$('countsPane').classList.contains('hidden')&&!hasUnsavedDailyCountEdits())await loadCounts()}catch{}},12000);
+document.addEventListener('visibilitychange',async()=>{try{if(!document.hidden&&token&&!$('countsPane').classList.contains('hidden')&&!hasUnsavedDailyCountEdits())await loadCounts()}catch{}});
 restoreSession();
 </script></body></html>
