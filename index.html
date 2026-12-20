@@ -439,7 +439,7 @@ async function decideDeviceAddRequest(id,approve){
  try{
   const note=approve?null:(prompt('سبب الرفض (اختياري):')||null);\n   const costPrice=approve?prompt('أدخل سعر الشراء للجهاز (اتركه فارغًا إذا لم يتحدد بعد):',''):null;\n   if(approve&&costPrice!==null&&costPrice.trim()!==''&&(!Number.isFinite(Number(costPrice))||Number(costPrice)<0))throw Error('سعر الشراء غير صحيح');
   if(!approve&&!confirm('هل تريد رفض طلب إضافة هذا الجهاز؟'))return;
-  await rpc('ms_device_add_decide',{t:token,p_request_id:id,p_approve:approve,p_note:note,p_cost_price:approve&&costPrice!==null&&costPrice.trim()!==''?Number(costPrice):null});
+  await rpc('ms_device_add_decide_priced',{t:token,p_request_id:id,p_approve:approve,p_note:note,p_cost_price:approve&&costPrice!==null&&costPrice.trim()!==''?Number(costPrice):null});
   await loadDeviceAddRequests();
   if(approve){await loadCounts();alert('تمت الموافقة وإضافة الجهاز للمخزون. حدّث أجهزة الجرد لمراجعة الجهاز المضاف.')}
  }catch(e){const map={duplicate_device_code:'كود الجهاز مسجل بالفعل.',duplicate_serial:'السيريال مسجل بالفعل.',task_closed:'الجرد اتقفل؛ لا يمكن إضافة الجهاز إليه.',request_already_reviewed:'تمت مراجعة هذا الطلب بالفعل.'};alert(map[e.message]||e.message)}
