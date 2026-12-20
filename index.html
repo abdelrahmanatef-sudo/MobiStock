@@ -663,7 +663,7 @@ $('changePasswordBtn').onclick=async()=>{try{const oldPass=$('oldPassword').valu
 $('cancelStaffEdit').onclick=()=>show('staffEditor',false);$('saveStaffEdit').onclick=async()=>{try{const username=$('editStaffUsername').value,pass=$('editStaffPass').value,name=$('editStaffName').value.trim(),active=$('editStaffActive').value==='true';if(pass&&pass.length<6)throw Error('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف');await rpc('ms_admin_user_save',{t:token,p_user:username,p_pass:pass,p_name:name,p_role:'staff',p_active:active});$('editStaffPass').value='';msg('staffEditMsg','تم حفظ تعديلات الموظف بنجاح.',true);await loadUsers()}catch(e){const map={weak_password:'كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف',forbidden:'ليس لديك صلاحية تعديل المستخدمين',cannot_manage_admin:'لا يمكن تعديل حساب مدير المحل'};msg('staffEditMsg',map[e.message]||e.message)}};
 $('addStaff').onclick=async()=>{try{await rpc('ms_admin_user_save',{t:token,p_user:$('staffUser').value,p_pass:$('staffPass').value,p_name:$('staffName').value,p_role:'staff',p_active:true});msg('usersMsg','تمت إضافة الموظف',true);['staffUser','staffName','staffPass'].forEach(x=>$(x).value='');await loadUsers()}catch(e){msg('usersMsg',e.message)}};
 function hasUnsavedDailyCountEdits(){
- const ids=['newReqCode','newReqModel','newReqSerial','newReqStorage','newReqBattery','newReqPrice','newReqCost','newReqMovement'];
+ const ids=['newReqCode','newReqModel','newReqSerial','newReqStorage','newReqBattery','newReqMovement'];
  if(ids.some(id=>$(id)?.value?.trim()))return true;
  for(const p of dailyProducts){
   if(p.kind==='dev'&&dailyCountMode==='serial'){
