@@ -58,7 +58,7 @@ html,body{touch-action:pan-x pan-y}button,a,input,select,textarea,[role="button"
 <div class="tablewrap section"><table style="min-width:1000px"><thead><tr><th>كود النوع</th><th>الموديل</th><th>السيريال</th><th>المساحة</th><th>البطارية</th><th>الضريبة</th><th>السعر</th><th>آخر حركة</th><th>الحالة</th><th>تعديل</th></tr></thead><tbody id="devicesBody"></tbody></table></div>
 <div id="devicesMsg" class="muted"></div>
 </div>
-<div id="countsPane" class="hidden"><div class="between"><div><h2>الجرد اليومي</h2><p class="muted">طلب جرد واحد لكل المحل، وأول موظف يرسل الجرد يقفل المهمة على الجميع.</p></div><button id="startDailyCount" type="button" class="hidden">طلب جرد يومي</button></div><div id="dailyCountStatus" class="card" style="margin:14px 0">جاري تحميل حالة الجرد...</div><div id="dailyCountModeWrap" class="card hidden" style="margin:14px 0"><label for="dailyCountMode">طريقة جرد الأجهزة</label><select id="dailyCountMode"><option value="serial">جرد بالسيريالات</option><option value="total">جرد بالعدد الإجمالي</option></select><div class="muted" style="margin-top:6px">اختار السيريالات لمراجعة كل جهاز، أو العدد الإجمالي لإدخال عدد الأجهزة الفعلي لكل صنف. الأصناف الكمية يتم جردها بالعدد في الحالتين.</div></div><div id="dailyCountProducts" class="product-cards"></div><div id="dailyCountActions" style="display:none;margin:18px 0;padding:14px;background:#fff;border:2px solid #2563eb;border-radius:14px;text-align:center"><button id="submitDailyCount" type="button" style="display:inline-flex!important;visibility:visible!important;opacity:1!important;min-width:240px;justify-content:center">إنهاء الجرد وإغلاقه على الجميع</button></div><div id="dailyCountResults" style="margin-top:18px"></div>
+<div id="countsPane" class="hidden"><div class="between"><div><h2>الجرد اليومي</h2><p class="muted">حدد الموظف أو الموظفين المسؤولين عن الجرد، وكل موظف يسجل انتهاءه بشكل مستقل.</p></div><button id="startDailyCount" type="button" class="hidden">إنشاء جرد وتحديد الموظفين</button></div><div id="dailyAssignPanel" class="card section hidden"><h3 style="margin-top:0">اختيار الموظفين المكلفين</h3><p class="muted">اختر موظفًا واحدًا أو أكثر. الجرد سيظهر للمختارين فقط.</p><div id="dailyAssigneeChoices" class="formgrid"></div><div class="row" style="margin-top:14px"><button id="createAssignedCount" type="button">إنشاء الجرد</button><button id="cancelAssignedCount" type="button" class="secondary">إلغاء</button></div><div id="dailyAssignMsg"></div></div><div id="dailyCountStatus" class="card" style="margin:14px 0">جاري تحميل حالة الجرد...</div><div id="dailyCountModeWrap" class="card hidden" style="margin:14px 0"><label for="dailyCountMode">طريقة جرد الأجهزة</label><select id="dailyCountMode"><option value="serial">جرد بالسيريالات</option><option value="total">جرد بالعدد الإجمالي</option></select><div class="muted" style="margin-top:6px">اختار السيريالات لمراجعة كل جهاز، أو العدد الإجمالي لإدخال عدد الأجهزة الفعلي لكل صنف. الأصناف الكمية يتم جردها بالعدد في الحالتين.</div></div><div id="dailyCountProducts" class="product-cards"></div><div id="dailyCountActions" style="display:none;margin:18px 0;padding:14px;background:#fff;border:2px solid #2563eb;border-radius:14px;text-align:center"><button id="submitDailyCount" type="button" style="display:inline-flex!important;visibility:visible!important;opacity:1!important;min-width:240px;justify-content:center">إنهاء الجرد وإغلاقه على الجميع</button></div><div id="dailyCountResults" style="margin-top:18px"></div>
 <div id="dailyHistorySection" class="card section" style="margin-top:20px">
  <div class="between"><div><h3 style="margin:0">سجل الجرد السابق</h3><p class="muted">كل عمليات الجرد السابقة لهذا المحل، مع اسم من طلب الجرد ومن أغلقه.</p></div><button id="refreshDailyHistory" type="button" class="secondary">تحديث السجل</button></div>
  <div id="dailyHistoryStatus" class="muted" style="margin-top:10px">اضغط تحديث السجل لعرض العمليات السابقة.</div>
@@ -226,6 +226,11 @@ function renderDailyCountInputs(){
  const serialMode=dailyCountMode==='serial';
  $('dailyCountProducts').innerHTML=dailyProducts.map(p=>'<article class="product-card" style="cursor:default"><h3>'+esc(p.name)+'</h3><div class="meta">كود النوع: '+esc(p.code)+' · '+(p.kind==='dev'?'أجهزة بسيريال':'صنف بالكميات')+'</div>'+(p.kind==='dev'&&serialMode?'<label>السيريالات الموجودة فعليًا (كل سيريال في سطر)</label><textarea data-daily-serials="'+p.id+'" rows="5" style="width:100%;padding:10px;border:1px solid #d8e0ec;border-radius:10px;font:inherit">'+esc((p.dailySerials||[]).join('\n'))+'</textarea><div class="meta">راجع السيريالات واحذف غير الموجود وأضف أي جهاز غير مسجل.</div>':'<label>العدد الفعلي الموجود</label><input data-daily-qty="'+p.id+'" type="number" min="0" step="1" value="'+esc(p.qty??0)+'">')+'</article>').join('')||'<div class="empty">لا توجد أصناف مسجلة في المحل.</div>';
 }
+function renderAssignedStaffStatus(list){
+ const a=Array.isArray(list)?list:[];
+ if(!a.length)return '';
+ return '<div style="margin-top:10px"><b>حالة الموظفين المكلفين:</b><div class="row" style="margin-top:7px">'+a.map(x=>'<span class="pill" style="background:'+(x.status==='completed'?'#e8f7ef':'#fff4e5')+';color:'+(x.status==='completed'?'#067647':'#9a6700')+'">'+esc(x.name||'موظف')+' — '+(x.status==='completed'?'أنهى الجرد':'لم ينهِ بعد')+(x.completed_at?' · '+new Date(x.completed_at).toLocaleString('ar-EG'):'')+'</span>').join('')+'</div></div>';
+}
 async function loadCounts(){
  if(dailyCountsLoading)return;dailyCountsLoading=true;
  try{
@@ -233,9 +238,17 @@ async function loadCounts(){
   $('dailyCountStatus').textContent='جاري تحميل حالة الجرد...';
   $('dailyCountProducts').innerHTML='';$('dailyCountActions').style.display='none';$('dailyCountModeWrap').classList.add('hidden');$('dailyCountResults').innerHTML='';
   dailyTask=await rpc('ms_daily_count_get',{t:token});
-  if(!dailyTask){$('dailyCountStatus').innerHTML='<b>لا يوجد جرد يومي مطلوب حاليًا.</b>'+(me?.role==='admin'?' اضغط «طلب جرد يومي» لإرسال المهمة لكل الموظفين.':'');return}
-  if(dailyTask.status==='completed'){$('dailyCountStatus').innerHTML='<b>تم إغلاق الجرد اليومي.</b><div class="muted">أنهى الجرد: '+esc(dailyTask.completed_by||'—')+' · '+new Date(dailyTask.completed_at).toLocaleString('ar-EG')+'</div>';renderDailyCountResults(dailyTask.results||[]);return}
-  $('dailyCountStatus').innerHTML='<b>مطلوب جرد يومي من جميع الموظفين.</b><div class="muted">طلب الجرد: '+esc(dailyTask.requested_by||'المدير')+' · '+new Date(dailyTask.requested_at).toLocaleString('ar-EG')+'</div>';
+  if(!dailyTask){$('dailyCountStatus').innerHTML='<b>لا يوجد جرد يومي مفتوح حاليًا.</b>'+(me?.role==='admin'?' اضغط «إنشاء جرد وتحديد الموظفين».':'');return}
+  if(dailyTask.not_assigned){$('dailyCountStatus').innerHTML='<b>يوجد جرد حالي، لكنه غير مُكلّف لك.</b><div class="muted">تواصل مع مدير المحل إذا كنت مطالبًا بالمشاركة.</div>';return}
+  const assigneeInfo=renderAssignedStaffStatus(dailyTask.assignees);
+  if(dailyTask.status==='completed'){
+   $('dailyCountStatus').innerHTML='<b>اكتمل الجرد بعد انتهاء جميع الموظفين المحددين.</b><div class="muted">آخر من أنهى: '+esc(dailyTask.completed_by||'—')+' · '+(dailyTask.completed_at?new Date(dailyTask.completed_at).toLocaleString('ar-EG'):'')+'</div>'+assigneeInfo;
+   renderDailyCountResults(dailyTask.results||[]);return;
+  }
+  const requested='<div class="muted">طلب الجرد: '+esc(dailyTask.requested_by||'المدير')+' · '+new Date(dailyTask.requested_at).toLocaleString('ar-EG')+'</div>';
+  if(me?.role==='admin'){$('dailyCountStatus').innerHTML='<b>الجرد مفتوح — متابعة إنجاز الموظفين.</b>'+requested+assigneeInfo;return}
+  if(dailyTask.my_status==='completed'){$('dailyCountStatus').innerHTML='<b>تم تسجيل انتهاء الجرد الخاص بك بنجاح.</b><div class="muted">الجرد يظل مفتوحًا حتى ينهي باقي الموظفين المحددين.</div>'+requested+assigneeInfo;return}
+  $('dailyCountStatus').innerHTML='<b>أنت مُكلّف بتنفيذ هذا الجرد.</b>'+requested+assigneeInfo;
   dailyProducts=await rpc('ms_products',{t:token,q:''});
   for(const p of dailyProducts){if(p.kind==='dev'){const detail=await rpc('ms_product',{t:token,p_id:p.id});p.dailySerials=(detail?.serial_details||[]).filter(x=>x.status==='in_stock').map(x=>x.serial)}}
   dailyCountMode=$('dailyCountMode').value||'serial';renderDailyCountInputs();
@@ -257,7 +270,9 @@ function renderDailyHistory(history){
  if(!history.length){$('dailyHistoryStatus').textContent='لا توجد عمليات جرد سابقة لهذا المحل.';return}
  $('dailyHistoryStatus').textContent='عدد عمليات الجرد المسجلة: '+history.length;
  $('dailyHistoryList').innerHTML=history.map(task=>{
-  const items=Array.isArray(task.results)?task.results:[];
+  const raw=Array.isArray(task.results)?task.results:[];
+  const grouped=raw.length&&raw[0]?.results?raw:[];
+  const items=grouped.flatMap(g=>(g.results||[]).map(x=>({...x,employee:g.employee})));
   const total=items.reduce((sum,x)=>sum+Number(x.counted||0),0);
   const rows=items.map(x=>'<tr><td>'+esc(x.name||'—')+'</td><td>'+esc(x.code||'—')+'</td><td>'+esc(x.mode==='serial'?'بالسيريالات':'بالعدد')+'</td><td>'+esc(x.counted??0)+'</td><td>'+(x.kind==='dev'&&x.mode==='serial'?'ناقص: '+esc((x.missing||[]).join('، ')||'لا يوجد')+'<br>غير مسجل: '+esc((x.unknown||[]).join('، ')||'لا يوجد'):'—')+'</td></tr>').join('');
   const completed=task.status==='completed';
@@ -269,17 +284,33 @@ function renderDailyCountResults(results){
  const rows=(results||[]).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.counted)+'</td><td>'+(x.kind==='dev'?'ناقص: '+esc((x.missing||[]).join('، ')||'لا يوجد')+'<br>غير مسجل: '+esc((x.unknown||[]).join('، ')||'لا يوجد'):'—')+'</td></tr>').join('');
  $('dailyCountResults').innerHTML='<h3>نتيجة الجرد</h3><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الكود</th><th>المعدود</th><th>الملاحظات</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
-$('startDailyCount').onclick=async()=>{try{await rpc('ms_daily_count_start',{t:token});await loadCounts()}catch(e){msg('dailyCountStatus',e.message)}};
+async function openDailyAssignmentPicker(){
+ try{
+  const users=await rpc('ms_admin_users',{t:token});
+  const staff=users.filter(x=>x.role==='staff'&&x.active);
+  $('dailyAssigneeChoices').innerHTML=staff.map(x=>'<label style="display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--line);border-radius:10px;margin:0"><input type="checkbox" data-assignee="'+Number(x.id)+'" style="width:auto"><span>'+esc(x.display_name||x.username)+' <small class="muted">('+esc(x.username)+')</small></span></label>').join('')||'<div class="empty">لا يوجد موظفون نشطون. أضف موظفًا أولًا من تبويب المستخدمون.</div>';
+  show('dailyAssignPanel',true);msg('dailyAssignMsg','',true);
+ }catch(e){msg('dailyAssignMsg',e.message)}
+}
+$('startDailyCount').onclick=openDailyAssignmentPicker;
+$('cancelAssignedCount').onclick=()=>show('dailyAssignPanel',false);
+$('createAssignedCount').onclick=async()=>{
+ try{
+  const ids=[...$('dailyAssigneeChoices').querySelectorAll('[data-assignee]:checked')].map(x=>Number(x.dataset.assignee));
+  if(!ids.length)throw Error('select_staff');
+  await rpc('ms_daily_count_start_assigned',{t:token,p_user_ids:ids});
+  show('dailyAssignPanel',false);await loadCounts();await loadDailyHistory();
+ }catch(e){msg('dailyAssignMsg',({select_staff:'اختار موظفًا واحدًا على الأقل',invalid_staff:'تأكد أن الموظفين المختارين نشطون',task_already_open:'يوجد جرد مفتوح بالفعل. راجعه أولًا.'}[e.message]||e.message))}
+};
 $('submitDailyCount').onclick=async()=>{
  try{
   if(!dailyTask||dailyTask.status!=='open')throw Error('لا توجد مهمة جرد مفتوحة');
   const items=dailyProducts.map(p=>p.kind==='dev'&&dailyCountMode==='serial'?{product_id:p.id,mode:'serial',serials:($('dailyCountProducts').querySelector('[data-daily-serials="'+p.id+'"]').value||'').split(/[\n,،]+/).map(x=>x.trim()).filter(Boolean)}:{product_id:p.id,mode:'total',qty:Number($('dailyCountProducts').querySelector('[data-daily-qty="'+p.id+'"]').value)});
   if(items.some(x=>x.qty!==undefined&&(!Number.isFinite(x.qty)||x.qty<0)))throw Error('راجع الكميات المدخلة');
   const result=await rpc('ms_daily_count_submit',{t:token,p_task_id:dailyTask.id,p_items:items});
-  dailyTask={...dailyTask,...result,status:'completed',completed_at:new Date().toISOString()};
-  $('dailyCountStatus').innerHTML='<b>تم إغلاق الجرد اليومي على جميع الموظفين.</b><div class="muted">أنهى الجرد: '+esc(result.completed_by||me?.name||'الموظف الحالي')+'</div>';
-  $('dailyCountProducts').innerHTML='';$('dailyCountActions').style.display='none';$('dailyCountModeWrap').classList.add('hidden');renderDailyCountResults(result.results||[]);
- }catch(e){const messages={task_closed:'موظف آخر أنهى الجرد بالفعل وتم إغلاقه على الجميع.',incomplete_count:'لم يتم إدخال جرد لكل الأصناف. راجع القائمة كاملة.',bad_qty:'تأكد من إدخال كمية صحيحة لكل صنف.'};alert(messages[e.message]||e.message);await loadCounts()}
+  $('dailyCountProducts').innerHTML='';$('dailyCountActions').style.display='none';$('dailyCountModeWrap').classList.add('hidden');
+  await loadCounts();if(result.all_done)await loadDailyHistory();
+ }catch(e){const messages={task_closed:'الجرد اتقفل بالفعل.',already_submitted:'أنت سجلت انتهاء الجرد بالفعل.',not_assigned:'أنت غير مكلف بهذا الجرد.',incomplete_count:'لم يتم إدخال جرد لكل الأصناف. راجع القائمة كاملة.',bad_qty:'تأكد من إدخال كمية صحيحة لكل صنف.'};alert(messages[e.message]||e.message);await loadCounts()}
 };
 async function loadUsers(){try{const a=await rpc('ms_admin_users',{t:token});$('usersBody').innerHTML=a.map(x=>'<tr><td>'+esc(x.username)+'</td><td>'+esc(x.display_name)+'</td><td>'+(x.role==='admin'?'مدير':'موظف')+'</td><td>'+(x.active?'نشط':'موقوف')+'</td><td>'+(x.role==='staff'?'<button type="button" class="secondary" data-edit-staff="'+esc(x.username)+'" data-name="'+esc(x.display_name)+'" data-active="'+x.active+'">تعديل</button>':'—')+'</td></tr>').join('')||'<tr><td colspan="5" class="empty">لا يوجد مستخدمون</td></tr>';$('usersBody').querySelectorAll('[data-edit-staff]').forEach(b=>b.onclick=()=>{const u=b.dataset.editStaff;$('editStaffUsername').value=u;$('editStaffUsernameView').value=u;$('editStaffName').value=b.dataset.name;$('editStaffPass').value='';$('editStaffActive').value=b.dataset.active;show('staffEditor',true);$('staffEditMsg').textContent='';$('staffEditor').scrollIntoView({behavior:'smooth',block:'center'})})}catch(e){msg('usersMsg',e.message)}}
 
@@ -314,7 +345,7 @@ $('saveProductBtn').onclick=async()=>{try{if(me?.role!=='admin')throw Error('ه�
 $('changePasswordBtn').onclick=async()=>{try{const oldPass=$('oldPassword').value,newPass=$('newPassword').value,confirm=$('confirmPassword').value;if(!oldPass||!newPass||!confirm)throw Error('اكمل حقول كلمة المرور');if(newPass.length<6)throw Error('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف');if(newPass!==confirm)throw Error('تأكيد كلمة المرور غير مطابق');await rpc('ms_change_password',{t:token,p_old_pass:oldPass,p_new_pass:newPass});['oldPassword','newPassword','confirmPassword'].forEach(id=>$(id).value='');msg('passwordMsg','تم تغيير كلمة المرور بنجاح',true);}catch(e){const messages={wrong_current_password:'كلمة المرور الحالية غير صحيحة',weak_password:'كلمة المرور الجديدة قصيرة جداً',unauthorized:'انتهت الجلسة، سجل الدخول مرة أخرى'};msg('passwordMsg',messages[e.message]||e.message)}};
 $('cancelStaffEdit').onclick=()=>show('staffEditor',false);$('saveStaffEdit').onclick=async()=>{try{const username=$('editStaffUsername').value,pass=$('editStaffPass').value,name=$('editStaffName').value.trim(),active=$('editStaffActive').value==='true';if(pass&&pass.length<6)throw Error('كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف');await rpc('ms_admin_user_save',{t:token,p_user:username,p_pass:pass,p_name:name,p_role:'staff',p_active:active});$('editStaffPass').value='';msg('staffEditMsg','تم حفظ تعديلات الموظف بنجاح.',true);await loadUsers()}catch(e){const map={weak_password:'كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف',forbidden:'ليس لديك صلاحية تعديل المستخدمين',cannot_manage_admin:'لا يمكن تعديل حساب مدير المحل'};msg('staffEditMsg',map[e.message]||e.message)}};
 $('addStaff').onclick=async()=>{try{await rpc('ms_admin_user_save',{t:token,p_user:$('staffUser').value,p_pass:$('staffPass').value,p_name:$('staffName').value,p_role:'staff',p_active:true});msg('usersMsg','تمت إضافة الموظف',true);['staffUser','staffName','staffPass'].forEach(x=>$(x).value='');await loadUsers()}catch(e){msg('usersMsg',e.message)}};
-setInterval(async()=>{try{if(token&&!$('countsPane').classList.contains('hidden')&&dailyTask?.status==='open'){const latest=await rpc('ms_daily_count_get',{t:token});if(latest?.status==='completed')await loadCounts()}}catch{}},12000);
+setInterval(async()=>{try{if(token&&!$('countsPane').classList.contains('hidden'))await loadCounts()}catch{}},12000);
 document.addEventListener('visibilitychange',async()=>{try{if(!document.hidden&&token&&!$('countsPane').classList.contains('hidden'))await loadCounts()}catch{}});
 restoreSession();
 </script></body></html>
