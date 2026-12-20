@@ -41,7 +41,18 @@ html,body{touch-action:pan-x pan-y}button,a,input,select,textarea,[role="button"
 <div class="card editor-card hidden" id="deviceEditor">
 <h3 id="deviceEditorTitle">إضافة جهاز</h3><input id="deviceSerialId" type="hidden">
 <div class="formgrid">
-<div><label>الصنف / كود النوع</label><select id="deviceProduct"></select></div>
+<div class="device-type-select"><label for="deviceProduct">كود النوع / الموديل</label><select id="deviceProduct"><option value="">اختار كود النوع المناسب للجهاز</option></select><button class="secondary" id="showNewDeviceTypeBtn" type="button" style="margin-top:7px">＋ إنشاء كود نوع / موديل جديد</button><div class="muted" style="font-size:12px;margin-top:4px">كل موديل أو نوع له كود مستقل، وكل جهاز من نفس النوع له سيريال منفصل.</div></div>
+<div id="newDeviceTypePanel" class="card hidden" style="grid-column:1/-1;margin:0;background:#f7faff">
+<h4 style="margin:0 0 10px">إضافة نوع جهاز جديد</h4>
+<div class="formgrid">
+<div><label>كود النوع (فريد)</label><input id="newDeviceTypeCode" placeholder="مثال: IPH-13-128"></div>
+<div><label>اسم الموديل</label><input id="newDeviceTypeName" placeholder="مثال: iPhone 13"></div>
+<div><label>التصنيف</label><input id="newDeviceTypeCategory" placeholder="مثال: iPhone"></div>
+<div><label>السعر الأساسي</label><input id="newDeviceTypePrice" type="number" min="0" step="0.01" placeholder="0"></div>
+</div>
+<div class="row" style="margin-top:10px"><button id="saveNewDeviceTypeBtn" type="button">حفظ كود النوع</button><button class="secondary" id="cancelNewDeviceTypeBtn" type="button">إلغاء</button></div>
+<div id="newDeviceTypeMsg" role="status" aria-live="polite"></div>
+</div>
 <div class="device-serial-field"><label for="deviceSerial">السيريال</label><div class="device-serial-entry"><input id="deviceSerial" placeholder="اكتب السيريال أو امسح الكود بالكاميرا" autocomplete="off" autocapitalize="characters"><button class="secondary" id="startDeviceScannerBtn" type="button">📷 قراءة بالكاميرا</button></div><div class="muted" style="font-size:12px;margin-top:5px">يدعم QR والباركود الموجود على العلبة أو الجهاز.</div></div>
 <div><label>الموديل</label><input id="deviceModel" placeholder="مثال: iPhone 13 Pro"></div>
 <div><label>المساحة</label><input id="deviceStorage" placeholder="128GB / 256GB"></div>
@@ -111,11 +122,43 @@ $('downloadDeviceTemplateBtn').onclick=()=>{
   }catch(e){msg('devicesMsg',e.message)}
 };
 let deviceProducts=[],deviceRows=[];
+function fillDeviceProductOptions(selectedId=''){
+  const opts=deviceProducts.map(p=>'<option value="'+p.id+'">'+esc(p.code)+' — '+esc(p.name)+'</option>').join('');
+  $('deviceProduct').innerHTML='<option value="">اختار كود النوع المناسب للجهاز</option>'+opts;
+  $('deviceProduct').value=selectedId?String(selectedId):'';
+}
+$('showNewDeviceTypeBtn').onclick=()=>{
+  show('newDeviceTypePanel',true);
+  $('newDeviceTypeCode').focus();
+};
+$('cancelNewDeviceTypeBtn').onclick=()=>{
+  ['newDeviceTypeCode','newDeviceTypeName','newDeviceTypeCategory','newDeviceTypePrice'].forEach(id=>$(id).value='');
+  msg('newDeviceTypeMsg','',true);show('newDeviceTypePanel',false);
+};
+$('saveNewDeviceTypeBtn').onclick=async()=>{
+  try{
+    if(me?.role!=='admin')throw Error('إضافة كود نوع متاحة لمدير المحل فقط');
+    const code=$('newDeviceTypeCode').value.trim(),name=$('newDeviceTypeName').value.trim();
+    const category=$('newDeviceTypeCategory').value.trim(),price=Number($('newDeviceTypePrice').value||0);
+    if(!code||!name)throw Error('اكتب كود النوع واسم الموديل');
+    if(price<0||!Number.isFinite(price))throw Error('السعر غير صحيح');
+    const result=await rpc('ms_admin_product_save',{t:token,p_id:null,p_code:code,p_name:name,p_category:category,p_price:price,p_kind:'dev',p_qty:0});
+    await loadDeviceProducts();
+    const createdId=result?.id||result?.product?.id||result?.data?.id;
+    const found=deviceProducts.find(p=>String(p.id)===String(createdId))||deviceProducts.find(p=>String(p.code).toLowerCase()===code.toLowerCase());
+    if(!found)throw Error('تم إرسال الحفظ لكن لم أستطع تحديد كود النوع؛ حدّث القائمة واختره يدويًا');
+    $('deviceProduct').value=String(found.id);
+    $('deviceModel').value=name;
+    msg('newDeviceTypeMsg','تم إنشاء كود النوع واختياره للجهاز.',true);
+    show('newDeviceTypePanel',false);
+    ['newDeviceTypeCode','newDeviceTypeName','newDeviceTypeCategory','newDeviceTypePrice'].forEach(id=>$(id).value='');
+  }catch(e){msg('newDeviceTypeMsg',e.message)}
+};
+
 async function loadDeviceProducts(){
   try{
     deviceProducts=(await rpc('ms_products',{t:token,q:''})).filter(p=>p.kind==='dev');
-    const options=deviceProducts.map(p=>'<option value="'+p.id+'">'+esc(p.code)+' — '+esc(p.name)+'</option>').join('');
-    $('deviceProduct').innerHTML=options||'<option value="">لا توجد أصناف أجهزة بسيريال</option>';
+    fillDeviceProductOptions($('deviceProduct').value);
     await loadDeviceRows();
   }catch(e){msg('devicesMsg',e.message)}
 }
@@ -220,6 +263,8 @@ $('stopDeviceScannerBtn').onclick=stopDeviceScanner;
 
 function resetDeviceEditor(){
   stopDeviceScanner();
+  show('newDeviceTypePanel',false);
+  fillDeviceProductOptions('');
   ['deviceSerialId','deviceSerial','deviceModel','deviceStorage','deviceBattery','devicePrice','deviceCostPrice','deviceLastMovement'].forEach(id=>$(id).value='');
   $('deviceTax').value='false';$('deviceStatus').value='in_stock';$('deviceEditorTitle').textContent='إضافة جهاز';
   msg('deviceMsg','',true);show('deviceEditor',false);
