@@ -432,7 +432,7 @@ function openModelDetail(key){
   $('productDetailTitle').textContent=g.model;
   $('productDetailMeta').textContent='عدد الأجهزة: '+g.rows.length+' · المتاح: '+g.rows.filter(x=>x.status==='in_stock').length+' · الأكواد: '+g.codes.join('، ');
   const rows=[...g.rows].sort((a,b)=>String(a.serial).localeCompare(String(b.serial)));
-  $('productDetailContent').innerHTML='<div class="tablewrap"><table style="min-width:1000px"><thead><tr><th>كود النوع</th><th>السيريال</th><th>المساحة</th><th>البطارية</th><th>الضريبة</th><th>السعر</th><th>الحالة</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.product_code)+'</td><td><b>'+esc(x.serial)+'</b></td><td>'+esc(x.storage||'—')+'</td><td>'+(x.battery==null?'—':esc(x.battery)+'%')+'</td><td>'+(x.tax?'عليه ضريبة':'بدون ضريبة')+'</td><td>'+esc(x.device_price??'—')+'</td><td>'+(x.status==='sold'?'مباع':'متاح')+'</td></tr>').join('')+'</tbody></table></div>';
+  $('productDetailContent').innerHTML='<div class="tablewrap"><table style="min-width:1000px"><thead><tr><th>كود النوع</th><th>السيريال</th><th>اللون</th><th>المساحة</th><th>البطارية</th><th>الضريبة</th><th>السعر</th><th>الحالة</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.product_code)+'</td><td><b>'+esc(x.serial)+'</b></td><td>'+esc(x.color||'—')+'</td><td>'+esc(x.storage||'—')+'</td><td>'+(x.battery==null?'—':esc(x.battery)+'%')+'</td><td>'+(x.tax?'عليه ضريبة':'بدون ضريبة')+'</td><td>'+esc(x.device_price??'—')+'</td><td>'+(x.status==='sold'?'مباع':'متاح')+'</td></tr>').join('')+'</tbody></table></div>';
   show('productDetail',true);$('productDetail').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function openProductDetail(id){
