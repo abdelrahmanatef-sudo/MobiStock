@@ -178,7 +178,7 @@ function fillDeviceProductOptions(selectedId=''){
   $('deviceProduct').innerHTML='<option value="">اختار كود النوع المناسب للجهاز</option>'+opts;
   $('deviceProduct').value=selectedId?String(selectedId):'';
 }
-$('showNewDeviceTypeBtn').onclick=()=>{
+if($('showNewDeviceTypeBtn'))$('showNewDeviceTypeBtn').onclick=()=>{
   show('newDeviceTypePanel',true);
   $('newDeviceTypeCode').focus();
 };
