@@ -128,7 +128,7 @@ $('legacyDevicesFile').onchange=async e=>{
   try{
     if(me?.role!=='admin')throw Error('الاستيراد متاح لمدير المحل فقط');
     if(typeof XLSX==='undefined')throw Error('مكتبة Excel لم يتم تحميلها، حدّث الصفحة وحاول مرة أخرى');
-    if(!/\\.xlsx?$/i.test(file.name))throw Error('اختر ملف Excel بصيغة XLSX أو XLS');
+    if(!/\.xlsx?$/i.test(file.name))throw Error('اختر ملف Excel بصيغة XLSX أو XLS');
     msg('devicesMsg','جاري قراءة ملف الأكواد القديمة...',true);
     const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
     const sheet=wb.Sheets['الأجهزة']||wb.Sheets['Devices']||wb.Sheets[wb.SheetNames[0]];
@@ -162,7 +162,7 @@ $('legacyDevicesFile').onchange=async e=>{
     let added=0;const errors=[];
     for(const x of rows){
       try{
-        await rpc('ms_admin_device_create',{t:token,p_code:x.code,p_model:x.model,p_category:x.model.split(/\\s+/)[0]||'',p_price:x.price??0,p_serial:x.serial,p_storage:x.storage,p_battery:x.battery,p_tax:x.tax,p_device_price:x.price,p_last_movement:x.last||null,p_status:x.status,p_cost_price:x.cost});
+        await rpc('ms_admin_device_create',{t:token,p_code:x.code,p_model:x.model,p_category:x.model.split(/\s+/)[0]||'',p_price:x.price??0,p_serial:x.serial,p_storage:x.storage,p_battery:x.battery,p_tax:x.tax,p_device_price:x.price,p_last_movement:x.last||null,p_status:x.status,p_cost_price:x.cost});
         added++;
       }catch(err){errors.push('صف '+x.row+' ('+x.code+'): '+(err.message||'تعذر الاستيراد'))}
     }
