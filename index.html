@@ -554,7 +554,7 @@ function hasUnsavedDailyCountEdits(){
  for(const p of dailyProducts){
   if(p.kind==='dev'&&dailyCountMode==='serial'){
    const el=$('dailyCountProducts').querySelector('[data-daily-serials="'+p.id+'"]');
-   if(el&&(el.value||'')!==(p.dailySerials||[]).join('\\n'))return true;
+   if(el&&(el.value||'')!==(p.dailySerials||[]).join('\n'))return true;
   }else if(p.kind!=='dev'||dailyCountMode==='total'){
    const el=$('dailyCountProducts').querySelector('[data-daily-qty="'+p.id+'"]');
    if(el&&Number(el.value)!==Number(p.qty??0))return true;
