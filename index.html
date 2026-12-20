@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#10233f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MobiStock"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="/icons/mobistock.svg"><link rel="apple-touch-icon" href="/icons/mobistock.svg"><title>MobiStock | إدارة المخزون</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-html,body{touch-action:pan-x pan-y}button,a,input,select,textarea,[role="button"]{touch-action:manipulation} :root{font-family:Cairo, sans-serif;color:#17243a;background:#f3f6fb;--navy:#10233f;--blue:#2563eb;--muted:#718096;--line:#e5eaf2;--white:#fff}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 16px;background:var(--blue);color:white;font-weight:700}button.secondary{background:#eaf0fa;color:#1b3760}button.danger{background:#b42318}.product-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:16px}.product-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 8px #10233f0a;cursor:pointer;transition:.15s}.product-card:hover{border-color:var(--blue);transform:translateY(-2px)}.product-card h3{margin:0 0 8px;font-size:17px}.product-card .qty{font-size:30px;font-weight:800;color:var(--blue);line-height:1.3}.product-card .meta{font-size:12px;color:var(--muted)}.product-card .actions{display:flex;gap:8px;margin-top:12px}.product-card .actions button{padding:7px 10px;font-size:12px}.hidden{display:none!important}.shell{min-height:100vh}.top{background:var(--navy);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800}.mark{width:38px;height:38px;border-radius:12px;background:#2f73e8;display:grid;place-items:center;font-weight:800}.top small{color:#c7d5e9}.wrap{max-width:1180px;margin:28px auto;padding:0 18px}.login{max-width:430px;margin:8vh auto;background:white;padding:30px;border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px #15294a12}.login h1{margin:0 0 4px}.install-app{width:100%;margin-top:10px;background:#eaf0fa;color:#17365f;border:1px solid #d7e4f7;display:flex;align-items:center;justify-content:center;gap:9px}.install-app svg{width:19px;height:19px;flex:none}.install-help{font-size:12px;line-height:1.7;color:#718096;text-align:center;margin:8px 0 0;min-height:18px}.muted{color:var(--muted)}label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}input,select{width:100%;padding:12px;border:1px solid #d8e0ec;border-radius:10px;background:white;outline:none}input:focus,select:focus{border-color:var(--blue)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.stat{font-size:28px;font-weight:800;color:var(--navy)}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}.tabs button{background:#e8eef7;color:#314967}.tabs button.active{background:var(--navy);color:white}.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:right;padding:13px 15px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f7f9fc;color:#53647c}.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:#e8f1ff;color:#1d4ed8;font-size:12px}.error{color:#b42318;margin-top:10px;font-size:13px}.success{color:#067647;margin-top:10px;font-size:13px}.section{margin-top:18px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shop{border:1px solid var(--line);border-radius:18px;padding:22px;background:#fff;width:100%;box-shadow:0 5px 18px #15294a0a}.shop h3{margin:0}.shop-title-button{background:transparent;color:var(--navy);padding:0;text-align:right;font-size:20px;font-weight:800;border-radius:0}.shop-title-button:hover{color:var(--blue)}#tenantList{display:flex;flex-direction:column;gap:16px}.password-wrap{display:flex;gap:8px;align-items:stretch}.password-wrap input{flex:1;min-width:0}.password-toggle{background:#eaf0fa;color:#1b3760;white-space:nowrap;padding:9px 12px}.editor-card{margin-top:16px}.editor-card h3{margin-top:0}.empty{text-align:center;color:var(--muted);padding:32px}@media(max-width:720px){.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.top{padding:13px 18px}.wrap{margin:18px auto}.login{margin:5vh 14px}}
+html,body{touch-action:pan-x pan-y}button,a,input,select,textarea,[role="button"]{touch-action:manipulation} :root{font-family:Cairo, sans-serif;color:#17243a;background:#f3f6fb;--navy:#10233f;--blue:#2563eb;--muted:#718096;--line:#e5eaf2;--white:#fff}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 16px;background:var(--blue);color:white;font-weight:700}button.secondary{background:#eaf0fa;color:#1b3760}button.danger{background:#b42318}.product-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:16px}.product-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 2px 8px #10233f0a;cursor:pointer;transition:.15s}.product-card:hover{border-color:var(--blue);transform:translateY(-2px)}.product-card h3{margin:0 0 8px;font-size:17px}.product-card .qty{font-size:30px;font-weight:800;color:var(--blue);line-height:1.3}.product-card .meta{font-size:12px;color:var(--muted)}.product-card .actions{display:flex;gap:8px;margin-top:12px}.product-card .actions button{padding:7px 10px;font-size:12px}.hidden{display:none!important}.shell{min-height:100vh}.top{background:var(--navy);color:white;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800}.mark{width:38px;height:38px;border-radius:12px;background:#2f73e8;display:grid;place-items:center;font-weight:800}.top small{color:#c7d5e9}.wrap{max-width:1180px;margin:28px auto;padding:0 18px}.login{max-width:430px;margin:8vh auto;background:white;padding:30px;border:1px solid var(--line);border-radius:20px;box-shadow:0 14px 40px #15294a12}.login h1{margin:0 0 4px}.install-app{width:100%;margin-top:10px;background:#eaf0fa;color:#17365f;border:1px solid #d7e4f7;display:flex;align-items:center;justify-content:center;gap:9px}.install-app svg{width:19px;height:19px;flex:none}.install-help{font-size:12px;line-height:1.7;color:#718096;text-align:center;margin:8px 0 0;min-height:18px}.muted{color:var(--muted)}label{display:block;font-weight:700;font-size:13px;margin:14px 0 6px}input,select{width:100%;padding:12px;border:1px solid #d8e0ec;border-radius:10px;background:white;outline:none}input:focus,select:focus{border-color:var(--blue)}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.stat{font-size:28px;font-weight:800;color:var(--navy)}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}.tabs button{background:#e8eef7;color:#314967}.tabs button.active{background:var(--navy);color:white}.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:14px}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:right;padding:13px 15px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f7f9fc;color:#53647c}.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:#e8f1ff;color:#1d4ed8;font-size:12px}.error{color:#b42318;margin-top:10px;font-size:13px}.success{color:#067647;margin-top:10px;font-size:13px}.section{margin-top:18px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shop{border:1px solid var(--line);border-radius:18px;padding:22px;background:#fff;width:100%;box-shadow:0 5px 18px #15294a0a}.shop h3{margin:0}.shop-title-button{background:transparent;color:var(--navy);padding:0;text-align:right;font-size:20px;font-weight:800;border-radius:0}.shop-title-button:hover{color:var(--blue)}#tenantList{display:flex;flex-direction:column;gap:16px}.password-wrap{display:flex;gap:8px;align-items:stretch}.password-wrap input{flex:1;min-width:0}.password-toggle{background:#eaf0fa;color:#1b3760;white-space:nowrap;padding:9px 12px}.editor-card{margin-top:16px}.editor-card h3{margin-top:0}.device-serial-entry{display:flex;gap:8px;align-items:stretch}.device-serial-entry input{min-width:0;flex:1}.device-serial-entry button{white-space:nowrap;padding-inline:12px}.device-scanner-panel{margin-top:14px;padding:14px;border:1px solid #c9d9f2;border-radius:14px;background:#f7faff}.device-scanner-panel #deviceScannerReader{max-width:520px;margin:12px auto;overflow:hidden;border-radius:12px;background:#101828}.device-scanner-panel #deviceScannerReader video{object-fit:cover}.device-scanner-panel #deviceScannerMsg{font-size:13px;text-align:center}.device-scanner-panel #deviceScannerReader__dashboard_section_csr button{background:#eaf0fa;color:#1b3760}.empty{text-align:center;color:var(--muted);padding:32px}@media(max-width:720px){.grid{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}.top{padding:13px 18px}.wrap{margin:18px auto}.login{margin:5vh 14px}}
 </style></head>
 <body><div class="shell">
 <header class="top"><div class="brand"><div class="mark">M</div><div>MobiStock <small style="display:block;font-size:11px;font-weight:500">نظام إدارة المخزون والمحلات</small></div></div><div id="topUser" class="row"></div></header>
@@ -42,7 +42,7 @@ html,body{touch-action:pan-x pan-y}button,a,input,select,textarea,[role="button"
 <h3 id="deviceEditorTitle">إضافة جهاز</h3><input id="deviceSerialId" type="hidden">
 <div class="formgrid">
 <div><label>الصنف / كود النوع</label><select id="deviceProduct"></select></div>
-<div><label>السيريال</label><input id="deviceSerial" placeholder="Serial Number"></div>
+<div class="device-serial-field"><label for="deviceSerial">السيريال</label><div class="device-serial-entry"><input id="deviceSerial" placeholder="اكتب السيريال أو امسح الكود بالكاميرا" autocomplete="off" autocapitalize="characters"><button class="secondary" id="startDeviceScannerBtn" type="button">📷 قراءة بالكاميرا</button></div><div class="muted" style="font-size:12px;margin-top:5px">يدعم QR والباركود الموجود على العلبة أو الجهاز.</div></div>
 <div><label>الموديل</label><input id="deviceModel" placeholder="مثال: iPhone 13 Pro"></div>
 <div><label>المساحة</label><input id="deviceStorage" placeholder="128GB / 256GB"></div>
 <div><label>صحة البطارية (%)</label><input id="deviceBattery" type="number" min="0" max="100" step="1" placeholder="90"></div>
@@ -52,6 +52,7 @@ html,body{touch-action:pan-x pan-y}button,a,input,select,textarea,[role="button"
 <div><label>الحالة</label><select id="deviceStatus"><option value="in_stock">متاح بالمخزون</option><option value="sold">مباع</option></select></div>
 <div><label>تاريخ آخر حركة</label><input id="deviceLastMovement" type="date"></div>
 </div>
+<div id="deviceScannerPanel" class="device-scanner-panel hidden"><div class="between"><div><strong>قارئ السيريال بالكاميرا</strong><div class="muted" style="font-size:12px">وجّه الكاميرا نحو QR أو الباركود بوضوح.</div></div><button class="secondary" id="stopDeviceScannerBtn" type="button">إيقاف الكاميرا</button></div><div id="deviceScannerReader"></div><div id="deviceScannerMsg" class="muted" role="status" aria-live="polite"></div></div>
 <div class="row" style="margin-top:14px"><button id="saveDeviceBtn">حفظ الجهاز</button><button class="secondary" id="cancelDeviceBtn">إلغاء</button></div><div id="deviceMsg"></div>
 </div>
 <div class="card section"><div class="formgrid"><div><label>الموديل</label><select id="deviceFilterModel"><option value="">كل الموديلات</option></select></div><div><label>بحث بالسيريال أو الموديل</label><input id="deviceSearch" placeholder="اكتب السيريال أو اسم الموديل"></div><div><label>المساحة</label><select id="deviceFilterStorage"><option value="">كل المساحات</option></select></div><div><label>الحالة</label><select id="deviceFilterStatus"><option value="">كل الحالات</option><option value="in_stock">متاح بالمخزون</option><option value="sold">مباع</option></select></div></div><div class="between" style="margin-top:12px"><span id="deviceResultCount" class="muted">—</span><button class="secondary" id="exportDevicesBtn">تصدير النتائج إلى Excel</button></div></div>
@@ -70,6 +71,7 @@ html,body{touch-action:pan-x pan-y}button,a,input,select,textarea,[role="button"
 </section>
 </main></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script>
 const SUPABASE_URL='https://ojocqktlpegfksfmoens.supabase.co';
 const SUPABASE_KEY='sb_publishable_p5nQEl0c9UB5NZaJf5Didw_HfGWm_bO';
@@ -155,7 +157,69 @@ $('exportDevicesBtn').onclick=()=>{
     XLSX.writeFile(wb,'MobiStock_Devices_Filtered.xlsx');
   }catch(e){msg('devicesMsg',e.message)}
 };
+
+let deviceScanner=null,deviceScannerRunning=false;
+async function stopDeviceScanner(){
+  if(deviceScannerRunning&&deviceScanner){
+    try{await deviceScanner.stop()}catch(e){}
+    deviceScannerRunning=false;
+  }
+  if(deviceScanner){try{deviceScanner.clear()}catch(e){}deviceScanner=null}
+  show('deviceScannerPanel',false);
+  $('startDeviceScannerBtn').textContent='📷 قراءة بالكاميرا';
+}
+$('startDeviceScannerBtn').onclick=async()=>{
+  if(deviceScannerRunning){await stopDeviceScanner();return}
+  if(!navigator.mediaDevices?.getUserMedia){msg('deviceMsg','المتصفح لا يدعم تشغيل الكاميرا. استخدم إدخال السيريال يدويًا.');return}
+  if(typeof Html5Qrcode==='undefined'){msg('deviceMsg','تعذر تحميل قارئ الباركود. تأكد من الاتصال بالإنترنت ثم أعد المحاولة.');return}
+  show('deviceScannerPanel',true);
+  $('deviceScannerMsg').textContent='جاري تشغيل الكاميرا...';
+  $('startDeviceScannerBtn').textContent='الكاميرا تعمل';
+  try{
+    const formats=[
+      Html5QrcodeSupportedFormats.QR_CODE,
+      Html5QrcodeSupportedFormats.CODE_128,
+      Html5QrcodeSupportedFormats.CODE_39,
+      Html5QrcodeSupportedFormats.CODE_93,
+      Html5QrcodeSupportedFormats.EAN_13,
+      Html5QrcodeSupportedFormats.EAN_8,
+      Html5QrcodeSupportedFormats.UPC_A,
+      Html5QrcodeSupportedFormats.UPC_E,
+      Html5QrcodeSupportedFormats.ITF,
+      Html5QrcodeSupportedFormats.DATA_MATRIX,
+      Html5QrcodeSupportedFormats.PDF_417,
+      Html5QrcodeSupportedFormats.AZTEC,
+      Html5QrcodeSupportedFormats.CODABAR
+    ];
+    deviceScanner=new Html5Qrcode('deviceScannerReader',{formatsToSupport:formats,verbose:false});
+    await deviceScanner.start(
+      {facingMode:'environment'},
+      {fps:10,qrbox:(w,h)=>({width:Math.min(300,Math.floor(w*.82)),height:Math.min(180,Math.floor(h*.55))}),aspectRatio:1.777},
+      async decodedText=>{
+        const serial=String(decodedText||'').trim();
+        if(!serial)return;
+        $('deviceSerial').value=serial;
+        $('deviceSerial').dispatchEvent(new Event('input',{bubbles:true}));
+        $('deviceScannerMsg').textContent='تمت قراءة الكود بنجاح. راجع السيريال قبل الحفظ.';
+        $('deviceSerial').focus();
+        await stopDeviceScanner();
+        msg('deviceMsg','تمت قراءة السيريال. أكمل بيانات الجهاز ثم احفظ.',true);
+      },
+      ()=>{}
+    );
+    deviceScannerRunning=true;
+    $('deviceScannerMsg').textContent='الكاميرا جاهزة — قرّب الكود داخل الإطار.';
+  }catch(e){
+    await stopDeviceScanner();
+    const reason=(e&&e.name==='NotAllowedError')?'يجب السماح للموقع باستخدام الكاميرا من إعدادات المتصفح.':(e&&e.name==='NotFoundError')?'لم يتم العثور على كاميرا متاحة.':'تعذر تشغيل الكاميرا. تأكد من صلاحية الكاميرا وأن الموقع مفتوح عبر HTTPS.';
+    $('deviceScannerMsg').textContent=reason;
+    msg('deviceMsg',reason);
+  }
+};
+$('stopDeviceScannerBtn').onclick=stopDeviceScanner;
+
 function resetDeviceEditor(){
+  stopDeviceScanner();
   ['deviceSerialId','deviceSerial','deviceModel','deviceStorage','deviceBattery','devicePrice','deviceCostPrice','deviceLastMovement'].forEach(id=>$(id).value='');
   $('deviceTax').value='false';$('deviceStatus').value='in_stock';$('deviceEditorTitle').textContent='إضافة جهاز';
   msg('deviceMsg','',true);show('deviceEditor',false);
@@ -175,6 +239,7 @@ $('cancelDeviceBtn').onclick=resetDeviceEditor;
 $('deviceFilterModel').onchange=renderDeviceRows;
 $('saveDeviceBtn').onclick=async()=>{
   try{
+    if(deviceScannerRunning)await stopDeviceScanner();
     if(me?.role!=='admin')throw Error('إدارة الأجهزة متاحة لمدير المحل فقط');
     const productId=Number($('deviceProduct').value),serial=$('deviceSerial').value.trim();
     const battery=$('deviceBattery').value===''?null:Number($('deviceBattery').value);
