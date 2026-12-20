@@ -430,7 +430,7 @@ function renderDailyCountInputs(){
    noMatch.innerHTML='<b>الكود غير موجود في أجهزة المخزون.</b><div class="muted" style="margin:6px 0 10px">يمكنك إرسال طلب إضافة الجهاز للمدير للمراجعة.</div><button type="button" id="dailyCountAddMissingCode">طلب إضافة الجهاز</button>';
    $('dailyCountAddMissingCode').onclick=()=>{const field=$('newReqCode');if(field)field.value=$('dailyCountCodeSearch').value.trim();$('deviceAddRequestStaff').scrollIntoView({behavior:'smooth',block:'center'});field?.focus()};
   }else noMatch?.remove();
-  if(!q)modelGroups.forEach(g=>{const card=$('dailyCountProducts').querySelector('[data-count-model-toggle="'+g.key+'"]')?.closest('.count-model-card');if(card)card.style.display=''});
+  if(!q)modelGroups.forEach(g=>{const card=$('dailyCountProducts').querySelector('[data-count-model-toggle="'+g.key+'"]')?.closest('.count-model-card');if(card)card.style.display='';$('dailyCountProducts').querySelectorAll('[data-count-model-list="'+g.key+'"] .count-device-row').forEach(row=>row.style.display='')});
  });
  $('dailyCountProducts').querySelectorAll('[data-count-model-toggle]').forEach(b=>b.onclick=()=>{
   const key=b.dataset.countModelToggle,g=modelGroups.find(x=>x.key===key);
