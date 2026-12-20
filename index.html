@@ -455,7 +455,27 @@ async function sendDeviceAddRequest(){
  }catch(e){const map={required_fields:'اكتب كود الجهاز والموديل والسيريال.',duplicate_device_code:'كود الجهاز مسجل بالفعل.',duplicate_serial:'السيريال مسجل بالفعل.',duplicate_pending_request:'يوجد طلب معلق بنفس الكود أو السيريال.',not_assigned:'أنت غير مكلف بهذا الجرد.',task_closed:'الجرد غير مفتوح.',staff_only:'هذه الخاصية للموظف أثناء الجرد فقط.'};$('deviceAddRequestMsg').textContent=map[e.message]||e.message}
 }
 $('sendDeviceAddRequest').onclick=sendDeviceAddRequest;
-$('refreshCountDevices').onclick=async()=>{await loadCounts();$('deviceAddRequestMsg').textContent='تم تحديث قائمة أجهزة الجرد.'};
+async function refreshCountDevicesSafely(){
+ const serials={},qty={};
+ for(const p of dailyProducts){
+  const se=$('dailyCountProducts').querySelector('[data-daily-serials="'+p.id+'"]');
+  const qe=$('dailyCountProducts').querySelector('[data-daily-qty="'+p.id+'"]');
+  if(se)serials[p.id]=se.value;
+  if(qe)qty[p.id]=qe.value;
+ }
+ const requestFields=['newReqCode','newReqModel','newReqSerial','newReqStorage','newReqBattery','newReqPrice','newReqCost','newReqMovement'];
+ const requestValues=Object.fromEntries(requestFields.map(id=>[id,$(id).value]));
+ await loadCounts();
+ for(const p of dailyProducts){
+  const se=$('dailyCountProducts').querySelector('[data-daily-serials="'+p.id+'"]');
+  const qe=$('dailyCountProducts').querySelector('[data-daily-qty="'+p.id+'"]');
+  if(se&&Object.prototype.hasOwnProperty.call(serials,p.id))se.value=serials[p.id];
+  if(qe&&Object.prototype.hasOwnProperty.call(qty,p.id))qe.value=qty[p.id];
+ }
+ requestFields.forEach(id=>{if($(id)&&requestValues[id])$(id).value=requestValues[id]});
+ $('deviceAddRequestMsg').textContent='تم تحديث أجهزة الجرد مع الحفاظ على البيانات التي أدخلتها.';
+}
+$('refreshCountDevices').onclick=refreshCountDevicesSafely;
 $('refreshDeviceAddRequests').onclick=loadDeviceAddRequests;
 
 async function loadDailyHistory(){
