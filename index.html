@@ -495,7 +495,7 @@ async function sendDeviceAddRequest(){
   if(!dailyTask||dailyTask.status!=='open')throw Error('لا يوجد جرد مفتوح');
   const code=$('newReqCode').value.trim(),model=$('newReqModel').value.trim(),serial=$('newReqSerial').value.trim();
   if(!code||!model||!serial)throw Error('اكتب كود الجهاز واختر الموديل وأدخل IMEI');
-  if(!/^\\d{15}$/.test(serial))throw Error('رقم IMEI يجب أن يتكون من 15 رقمًا بالضبط');
+  if(!/^\d{15}$/.test(serial))throw Error('رقم IMEI يجب أن يتكون من 15 رقمًا بالضبط');
   const num=id=>$(id).value===''?null:Number($(id).value);
   const battery=num('newReqBattery'),price=num('newReqPrice'),cost=num('newReqCost');
   if(battery!==null&&(!Number.isFinite(battery)||battery<0||battery>100))throw Error('صحة البطارية يجب أن تكون من 0 إلى 100');
