@@ -437,7 +437,9 @@ async function loadDeviceAddRequests(){
 }
 async function decideDeviceAddRequest(id,approve){
  try{
-  const note=approve?null:(prompt('سبب الرفض (اختياري):')||null);\n   const costPrice=approve?prompt('أدخل سعر الشراء للجهاز (اتركه فارغًا إذا لم يتحدد بعد):',''):null;\n   if(approve&&costPrice!==null&&costPrice.trim()!==''&&(!Number.isFinite(Number(costPrice))||Number(costPrice)<0))throw Error('سعر الشراء غير صحيح');
+  const note=approve?null:(prompt('سبب الرفض (اختياري):')||null);
+  const costPrice=approve?prompt('أدخل سعر الشراء للجهاز (اتركه فارغًا إذا لم يتحدد بعد):',''):null;
+  if(approve&&costPrice!==null&&costPrice.trim()!==''&&(!Number.isFinite(Number(costPrice))||Number(costPrice)<0))throw Error('سعر الشراء غير صحيح');
   if(!approve&&!confirm('هل تريد رفض طلب إضافة هذا الجهاز؟'))return;
   await rpc('ms_device_add_decide_priced',{t:token,p_request_id:id,p_approve:approve,p_note:note,p_cost_price:approve&&costPrice!==null&&costPrice.trim()!==''?Number(costPrice):null});
   await loadDeviceAddRequests();
@@ -557,7 +559,7 @@ async function loadDeviceSaleRequests(){
  try{
   const a=await rpc('ms_device_sale_requests',{t:token});
   if(!Array.isArray(a)||!a.length){list.innerHTML='<div class="empty">لا توجد طلبات خروج معلقة.</div>';return}
-  list.innerHTML=a.map(x=>'<article class="product-card" style="cursor:default;margin-bottom:10px"><b>طلب خروج #'+esc(x.id)+' — '+esc(x.employee||'موظف')+'</b><div class="meta">'+esc(x.model||'')+' · '+esc(x.serial||'')+' · '+esc(x.storage||'')+'</div><div class="meta">سعر البيع: <b>'+esc(x.sale_price)+'</b> · التاريخ: '+esc(x.sale_date||'—')+'</div><div class="row" style="margin-top:10px"><button type="button" data-sale-approve="'+Number(x.id)+'">موافقة على الخروج</button><button type="button" class="secondary" data-sale-reject="'+Number(x.id)+'">رفض</button></div></article>').join('');
+  list.innerHTML=a.map(x=>'<article class="product-card" style="cursor:default;margin-bottom:10px"><b>طلب خروج #'+esc(x.id)+' — '+esc(x.employee||'موظف')+'</b><div class="meta">'+esc(x.model||'')+' · '+esc(x.serial||'')+' · '+esc(x.storage||'')+'</div><div class="meta">التاريخ: '+esc(x.sale_date||'—')+'</div><div class="row" style="margin-top:10px"><button type="button" data-sale-approve="'+Number(x.id)+'">موافقة على الخروج</button><button type="button" class="secondary" data-sale-reject="'+Number(x.id)+'">رفض</button></div></article>').join('');
   list.querySelectorAll('[data-sale-approve]').forEach(b=>b.onclick=()=>decideDeviceSaleRequest(Number(b.dataset.saleApprove),true));
   list.querySelectorAll('[data-sale-reject]').forEach(b=>b.onclick=()=>decideDeviceSaleRequest(Number(b.dataset.saleReject),false));
  }catch(e){list.innerHTML='<div class="muted">تعذر تحميل طلبات الخروج: '+esc(e.message)+'</div>'}
