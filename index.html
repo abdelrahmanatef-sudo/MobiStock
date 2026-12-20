@@ -407,7 +407,7 @@ async function loadCounts(){
   const assigneeInfo=renderAssignedStaffStatus(dailyTask.assignees);
   if(dailyTask.status==='completed'){
    $('dailyCountStatus').innerHTML='<b>اكتمل الجرد بعد انتهاء جميع الموظفين المحددين.</b><div class="muted">آخر من أنهى: '+esc(dailyTask.completed_by||'—')+' · '+(dailyTask.completed_at?new Date(dailyTask.completed_at).toLocaleString('ar-EG'):'')+'</div>'+assigneeInfo;
-   renderDailyCountResults(dailyTask.results||[]);return;
+   renderDailyCountResults(dailyTask.results||[]);if(me?.role==='admin'){await loadDeviceAddRequests();await loadDeviceSaleRequests()}return;
   }
   const requested='<div class="muted">طلب الجرد: '+esc(dailyTask.requested_by||'المدير')+' · '+new Date(dailyTask.requested_at).toLocaleString('ar-EG')+'</div>';
   if(me?.role==='admin'){$('dailyCountStatus').innerHTML='<b>الجرد مفتوح — متابعة إنجاز الموظفين.</b>'+requested+assigneeInfo; $('deviceAddRequestStaff').classList.add('hidden');$('deviceSaleRequestStaff').classList.add('hidden'); await loadDeviceAddRequests();await loadDeviceSaleRequests(); return}
