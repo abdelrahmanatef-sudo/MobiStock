@@ -70,7 +70,7 @@ html,body{touch-action:pan-x pan-y}button,a,input,select,textarea,[role="button"
 <div class="tablewrap section"><table style="min-width:1000px"><thead><tr><th>كود الجهاز</th><th>الموديل</th><th>السيريال</th><th>المساحة</th><th>البطارية</th><th>الضريبة</th><th>السعر</th><th>آخر حركة</th><th>الحالة</th><th>تعديل</th></tr></thead><tbody id="devicesBody"></tbody></table></div>
 <div id="devicesMsg" class="muted"></div>
 </div>
-<div id="countsPane" class="hidden"><div class="between"><div><h2>الجرد اليومي</h2><p class="muted">حدد الموظف أو الموظفين المسؤولين عن الجرد، وكل موظف يسجل انتهاءه بشكل مستقل.</p></div><button id="startDailyCount" type="button" class="hidden">إنشاء جرد وتحديد الموظفين</button></div><div id="dailyAssignPanel" class="card section hidden"><h3 style="margin-top:0">اختيار الموظفين المكلفين</h3><p class="muted">اختر موظفًا واحدًا أو أكثر. الجرد سيظهر للمختارين فقط.</p><div id="dailyAssigneeChoices" class="formgrid"></div><div class="row" style="margin-top:14px"><button id="createAssignedCount" type="button">إنشاء الجرد</button><button id="cancelAssignedCount" type="button" class="secondary">إلغاء</button></div><div id="dailyAssignMsg"></div></div><div id="dailyCountStatus" class="card" style="margin:14px 0">جاري تحميل حالة الجرد...</div><div id="deviceAddRequestsAdmin" class="card section hidden" style="margin:14px 0"><div class="between"><h3 style="margin:0">طلبات إضافة أجهزة الموظفين</h3><button id="refreshDeviceAddRequests" type="button" class="secondary">تحديث الطلبات</button></div><div id="deviceAddRequestsAdminList" style="margin-top:12px"></div></div><div id="dailyCountModeWrap" class="card hidden" style="margin:14px 0"><label for="dailyCountMode">طريقة جرد الأجهزة</label><select id="dailyCountMode"><option value="serial">جرد بالسيريالات</option><option value="total">جرد بالعدد الإجمالي</option></select><div class="muted" style="margin-top:6px">اختار السيريالات لمراجعة كل جهاز، أو العدد الإجمالي لإدخال عدد الأجهزة الفعلي لكل صنف. الأصناف الكمية يتم جردها بالعدد في الحالتين.</div></div><div id="dailyCountProducts" class="product-cards"></div><div id="deviceAddRequestStaff" class="card section hidden" style="margin:14px 0"><h3 style="margin-top:0">طلب إضافة جهاز غير مسجل</h3><p class="muted">الطلب لن يضيف الجهاز للمخزون إلا بعد موافقة مدير المحل. اكتب الموديل بنفس الاسم الموجود إن أمكن.</p><div class="formgrid"><div><label for="newReqCode">كود الجهاز *</label><input id="newReqCode" placeholder="كود الجهاز"></div><div><label for="newReqModel">الموديل *</label><input id="newReqModel" list="dailyModelOptions" placeholder="مثال: IPHONE 11"><datalist id="dailyModelOptions"></datalist></div><div><label for="newReqSerial">السيريال / IMEI *</label><input id="newReqSerial" placeholder="السيريال"></div><div><label for="newReqStorage">المساحة</label><input id="newReqStorage" placeholder="128 GB"></div><div><label for="newReqBattery">صحة البطارية</label><input id="newReqBattery" type="number" min="0" max="100" placeholder="مثال: 85"></div><div><label for="newReqTax">الضريبة</label><select id="newReqTax"><option value="false">بدون ضريبة</option><option value="true">ضريبة</option></select></div><div><label for="newReqPrice">سعر الجهاز</label><input id="newReqPrice" type="number" min="0" step="0.01"></div><div><label for="newReqCost">سعر الشراء</label><input id="newReqCost" type="number" min="0" step="0.01"></div><div><label for="newReqMovement">آخر حركة</label><input id="newReqMovement" type="date"></div></div><div class="row" style="margin-top:12px"><button id="sendDeviceAddRequest" type="button">إرسال طلب الموافقة</button><button id="refreshCountDevices" type="button" class="secondary">تحديث أجهزة الجرد</button></div><div id="deviceAddRequestMsg" class="muted" style="margin-top:8px"></div></div><div id="dailyCountActions" style="display:none;margin:18px 0;padding:14px;background:#fff;border:2px solid #2563eb;border-radius:14px;text-align:center"><button id="submitDailyCount" type="button" style="display:inline-flex!important;visibility:visible!important;opacity:1!important;min-width:240px;justify-content:center">تسجيل انتهاء الجرد</button></div><div id="dailyCountResults" style="margin-top:18px"></div>
+<div id="countsPane" class="hidden"><div class="between"><div><h2>الجرد اليومي</h2><p class="muted">حدد الموظف أو الموظفين المسؤولين عن الجرد، وكل موظف يسجل انتهاءه بشكل مستقل.</p></div><button id="startDailyCount" type="button" class="hidden">إنشاء جرد وتحديد الموظفين</button></div><div id="dailyAssignPanel" class="card section hidden"><h3 style="margin-top:0">اختيار الموظفين المكلفين</h3><p class="muted">اختر موظفًا واحدًا أو أكثر. الجرد سيظهر للمختارين فقط.</p><div id="dailyAssigneeChoices" class="formgrid"></div><div class="row" style="margin-top:14px"><button id="createAssignedCount" type="button">إنشاء الجرد</button><button id="cancelAssignedCount" type="button" class="secondary">إلغاء</button></div><div id="dailyAssignMsg"></div></div><div id="dailyCountStatus" class="card" style="margin:14px 0">جاري تحميل حالة الجرد...</div><div id="deviceAddRequestsAdmin" class="card section hidden" style="margin:14px 0"><div class="between"><h3 style="margin:0">طلبات إضافة أجهزة الموظفين</h3><button id="refreshDeviceAddRequests" type="button" class="secondary">تحديث الطلبات</button></div><div id="deviceAddRequestsAdminList" style="margin-top:12px"></div></div><div id="deviceSaleRequestsAdmin" class="card section hidden" style="margin:14px 0"><div class="between"><h3 style="margin:0">طلبات خروج / بيع الأجهزة</h3><button id="refreshDeviceSaleRequests" type="button" class="secondary">تحديث الطلبات</button></div><div id="deviceSaleRequestsAdminList" style="margin-top:12px"></div></div><div id="dailyCountModeWrap" class="card hidden" style="margin:14px 0"><label for="dailyCountMode">طريقة جرد الأجهزة</label><select id="dailyCountMode"><option value="serial">جرد بالسيريالات</option><option value="total">جرد بالعدد الإجمالي</option></select><div class="muted" style="margin-top:6px">اختار السيريالات لمراجعة كل جهاز، أو العدد الإجمالي لإدخال عدد الأجهزة الفعلي لكل صنف. الأصناف الكمية يتم جردها بالعدد في الحالتين.</div></div><div id="dailyCountProducts" class="product-cards"></div><div id="deviceAddRequestStaff" class="card section hidden" style="margin:14px 0"><h3 style="margin-top:0">طلب إضافة جهاز غير مسجل</h3><p class="muted">الطلب لن يضيف الجهاز للمخزون إلا بعد موافقة مدير المحل. اكتب الموديل بنفس الاسم الموجود إن أمكن.</p><div class="formgrid"><div><label for="newReqCode">كود الجهاز *</label><input id="newReqCode" placeholder="كود الجهاز"></div><div><label for="newReqModel">الموديل *</label><input id="newReqModel" list="dailyModelOptions" placeholder="مثال: IPHONE 11"><datalist id="dailyModelOptions"></datalist></div><div><label for="newReqSerial">السيريال / IMEI *</label><input id="newReqSerial" placeholder="السيريال"></div><div><label for="newReqStorage">المساحة</label><input id="newReqStorage" placeholder="128 GB"></div><div><label for="newReqBattery">صحة البطارية</label><input id="newReqBattery" type="number" min="0" max="100" placeholder="مثال: 85"></div><div><label for="newReqTax">الضريبة</label><select id="newReqTax"><option value="false">بدون ضريبة</option><option value="true">ضريبة</option></select></div><div><label for="newReqPrice">سعر الجهاز</label><input id="newReqPrice" type="number" min="0" step="0.01"></div><div><label for="newReqCost">سعر الشراء</label><input id="newReqCost" type="number" min="0" step="0.01"></div><div><label for="newReqMovement">آخر حركة</label><input id="newReqMovement" type="date"></div></div><div class="row" style="margin-top:12px"><button id="sendDeviceAddRequest" type="button">إرسال طلب الموافقة</button><button id="refreshCountDevices" type="button" class="secondary">تحديث أجهزة الجرد</button></div><div id="deviceAddRequestMsg" class="muted" style="margin-top:8px"></div></div><div id="deviceSaleRequestStaff" class="card section hidden" style="margin:14px 0"><h3 style="margin-top:0">تسجيل خروج / بيع جهاز</h3><p class="muted">اختر الجهاز بالسيريال واكتب سعر البيع. الجهاز لن يخرج من المخزون إلا بعد موافقة المدير.</p><div class="formgrid"><div><label for="saleReqSerial">الجهاز / السيريال *</label><select id="saleReqSerial"><option value="">اختر الجهاز</option></select></div><div><label for="saleReqPrice">سعر البيع *</label><input id="saleReqPrice" type="number" min="0" step="0.01" placeholder="سعر البيع"></div><div><label for="saleReqDate">تاريخ البيع</label><input id="saleReqDate" type="date"></div></div><div class="row" style="margin-top:12px"><button id="sendDeviceSaleRequest" type="button">إرسال طلب خروج الجهاز</button></div><div id="deviceSaleRequestMsg" class="muted" style="margin-top:8px"></div></div><div id="dailyCountActions" style="display:none;margin:18px 0;padding:14px;background:#fff;border:2px solid #2563eb;border-radius:14px;text-align:center"><button id="submitDailyCount" type="button" style="display:inline-flex!important;visibility:visible!important;opacity:1!important;min-width:240px;justify-content:center">تسجيل انتهاء الجرد</button></div><div id="dailyCountResults" style="margin-top:18px"></div>
 <div id="dailyHistorySection" class="card section" style="margin-top:20px">
  <div class="between"><div><h3 style="margin:0">سجل الجرد السابق</h3><p class="muted">كل عمليات الجرد السابقة لهذا المحل، مع اسم من طلب الجرد ومن أغلقه.</p></div><button id="refreshDailyHistory" type="button" class="secondary">تحديث السجل</button></div>
  <div id="dailyHistoryStatus" class="muted" style="margin-top:10px">اضغط تحديث السجل لعرض العمليات السابقة.</div>
@@ -396,19 +396,22 @@ async function loadCounts(){
  if(dailyCountsLoading)return;dailyCountsLoading=true;
  try{
   $('startDailyCount').classList.toggle('hidden',me?.role!=='admin');
+  $('deviceAddRequestStaff').classList.toggle('hidden',me?.role!=='staff');
+  $('deviceSaleRequestStaff').classList.toggle('hidden',me?.role!=='staff');
+  if(me?.role==='staff')await loadStaffDeviceOptions();
   $('dailyCountStatus').textContent='جاري تحميل حالة الجرد...';
   $('dailyCountProducts').innerHTML='';$('dailyCountActions').style.display='none';$('dailyCountModeWrap').classList.add('hidden');$('dailyCountResults').innerHTML='';
   dailyTask=await rpc('ms_daily_count_get',{t:token});
-  if(!dailyTask){$('dailyCountStatus').innerHTML='<b>لا يوجد جرد يومي مفتوح حاليًا.</b>'+(me?.role==='admin'?' اضغط «إنشاء جرد وتحديد الموظفين».':'');if(me?.role==='admin')await loadDeviceAddRequests();else $('deviceAddRequestStaff').classList.add('hidden');return}
-  if(dailyTask.not_assigned){$('dailyCountStatus').innerHTML='<b>يوجد جرد حالي، لكنه غير مُكلّف لك.</b><div class="muted">تواصل مع مدير المحل إذا كنت مطالبًا بالمشاركة.</div>';return}
+  if(!dailyTask){$('dailyCountStatus').innerHTML='<b>لا يوجد جرد يومي مفتوح حاليًا.</b>'+(me?.role==='admin'?' اضغط «إنشاء جرد وتحديد الموظفين».':'');if(me?.role==='admin'){await loadDeviceAddRequests();await loadDeviceSaleRequests()}return}
+  if(dailyTask.not_assigned){$('dailyCountStatus').innerHTML='<b>يوجد جرد حالي، لكنه غير مُكلّف لك.</b><div class="muted">يمكنك تسجيل طلب إضافة أو خروج جهاز من النموذجين بالأسفل، أما الجرد فيحتاج تكليف المدير.</div>';return}
   const assigneeInfo=renderAssignedStaffStatus(dailyTask.assignees);
   if(dailyTask.status==='completed'){
    $('dailyCountStatus').innerHTML='<b>اكتمل الجرد بعد انتهاء جميع الموظفين المحددين.</b><div class="muted">آخر من أنهى: '+esc(dailyTask.completed_by||'—')+' · '+(dailyTask.completed_at?new Date(dailyTask.completed_at).toLocaleString('ar-EG'):'')+'</div>'+assigneeInfo;
    renderDailyCountResults(dailyTask.results||[]);return;
   }
   const requested='<div class="muted">طلب الجرد: '+esc(dailyTask.requested_by||'المدير')+' · '+new Date(dailyTask.requested_at).toLocaleString('ar-EG')+'</div>';
-  if(me?.role==='admin'){$('dailyCountStatus').innerHTML='<b>الجرد مفتوح — متابعة إنجاز الموظفين.</b>'+requested+assigneeInfo; $('deviceAddRequestStaff').classList.add('hidden'); await loadDeviceAddRequests(); return}
-  if(dailyTask.my_status==='completed'){$('dailyCountStatus').innerHTML='<b>تم تسجيل انتهاء الجرد الخاص بك بنجاح.</b><div class="muted">الجرد يظل مفتوحًا حتى ينهي باقي الموظفين المحددين.</div>'+requested+assigneeInfo;$('deviceAddRequestStaff').classList.add('hidden');return}
+  if(me?.role==='admin'){$('dailyCountStatus').innerHTML='<b>الجرد مفتوح — متابعة إنجاز الموظفين.</b>'+requested+assigneeInfo; $('deviceAddRequestStaff').classList.add('hidden');$('deviceSaleRequestStaff').classList.add('hidden'); await loadDeviceAddRequests();await loadDeviceSaleRequests(); return}
+  if(dailyTask.my_status==='completed'){$('dailyCountStatus').innerHTML='<b>تم تسجيل انتهاء الجرد الخاص بك بنجاح.</b><div class="muted">الجرد يظل مفتوحًا حتى ينهي باقي الموظفين المحددين. يمكنك استخدام طلبات الأجهزة بالأسفل.</div>'+requested+assigneeInfo;return}
   $('dailyCountStatus').innerHTML='<b>أنت مُكلّف بتنفيذ هذا الجرد.</b>'+requested+assigneeInfo;
   $('deviceAddRequestStaff').classList.remove('hidden');
   dailyProducts=await rpc('ms_products',{t:token,q:''});
@@ -437,7 +440,7 @@ async function decideDeviceAddRequest(id,approve){
   if(!approve&&!confirm('هل تريد رفض طلب إضافة هذا الجهاز؟'))return;
   await rpc('ms_device_add_decide',{t:token,p_request_id:id,p_approve:approve,p_note:note});
   await loadDeviceAddRequests();
-  if(approve){await loadCounts();alert('تمت الموافقة وإضافة الجهاز للمخزون. على الموظف تحديث أجهزة الجرد قبل إنهائه.')}
+  if(approve){await loadCounts();alert('تمت الموافقة وإضافة الجهاز للمخزون. حدّث أجهزة الجرد لمراجعة الجهاز المضاف.')}
  }catch(e){const map={duplicate_device_code:'كود الجهاز مسجل بالفعل.',duplicate_serial:'السيريال مسجل بالفعل.',task_closed:'الجرد اتقفل؛ لا يمكن إضافة الجهاز إليه.',request_already_reviewed:'تمت مراجعة هذا الطلب بالفعل.'};alert(map[e.message]||e.message)}
 }
 async function sendDeviceAddRequest(){
@@ -449,7 +452,7 @@ async function sendDeviceAddRequest(){
   const battery=num('newReqBattery'),price=num('newReqPrice'),cost=num('newReqCost');
   if(battery!==null&&(!Number.isFinite(battery)||battery<0||battery>100))throw Error('صحة البطارية يجب أن تكون من 0 إلى 100');
   if([price,cost].some(x=>x!==null&&(!Number.isFinite(x)||x<0)))throw Error('الأسعار لا يمكن أن تكون بالسالب');
-  const result=await rpc('ms_device_add_request',{t:token,p_task_id:dailyTask.id,p_code:code,p_model:model,p_serial:serial,p_storage:$('newReqStorage').value.trim(),p_battery:battery,p_tax:$('newReqTax').value==='true',p_device_price:price,p_cost_price:cost,p_last_movement:$('newReqMovement').value||null});
+  const result=await rpc('ms_device_add_request',{t:token,p_task_id:(dailyTask?.status==='open'&&dailyTask?.my_status!=='completed'&&!dailyTask?.not_assigned)?dailyTask.id:null,p_code:code,p_model:model,p_serial:serial,p_storage:$('newReqStorage').value.trim(),p_battery:battery,p_tax:$('newReqTax').value==='true',p_device_price:price,p_cost_price:cost,p_last_movement:$('newReqMovement').value||null});
   ['newReqCode','newReqModel','newReqSerial','newReqStorage','newReqBattery','newReqPrice','newReqCost','newReqMovement'].forEach(id=>$(id).value='');
   $('deviceAddRequestMsg').textContent='تم إرسال الطلب للمدير. الموديل المعتمد: '+result.model+' — لن يدخل المخزون إلا بعد الموافقة.';
  }catch(e){const map={required_fields:'اكتب كود الجهاز والموديل والسيريال.',duplicate_device_code:'كود الجهاز مسجل بالفعل.',duplicate_serial:'السيريال مسجل بالفعل.',duplicate_pending_request:'يوجد طلب معلق بنفس الكود أو السيريال.',not_assigned:'أنت غير مكلف بهذا الجرد.',task_closed:'الجرد غير مفتوح.',staff_only:'هذه الخاصية للموظف أثناء الجرد فقط.'};$('deviceAddRequestMsg').textContent=map[e.message]||e.message}
@@ -477,6 +480,49 @@ async function refreshCountDevicesSafely(){
 }
 $('refreshCountDevices').onclick=refreshCountDevicesSafely;
 $('refreshDeviceAddRequests').onclick=loadDeviceAddRequests;
+
+
+async function loadStaffDeviceOptions(){
+ try{
+  const products=await rpc('ms_products',{t:token,q:''});const opts=[];
+  for(const p of products.filter(x=>x.kind==='dev')){
+   const d=await rpc('ms_product',{t:token,p_id:p.id});
+   for(const s of (d?.serial_details||[]).filter(x=>x.status==='in_stock'))opts.push({id:s.id,label:(s.model||p.name)+' — '+s.serial+' — '+(s.storage||'')});
+  }
+  $('saleReqSerial').innerHTML='<option value="">اختر الجهاز</option>'+opts.map(x=>'<option value="'+Number(x.id)+'">'+esc(x.label)+'</option>').join('');
+ }catch(e){$('deviceSaleRequestMsg').textContent='تعذر تحميل الأجهزة: '+e.message}
+}
+async function sendDeviceSaleRequest(){
+ try{
+  const sid=Number($('saleReqSerial').value),price=Number($('saleReqPrice').value);
+  if(!sid)throw Error('اختر الجهاز بالسيريال');
+  if($('saleReqPrice').value===''||!Number.isFinite(price)||price<0)throw Error('اكتب سعر بيع صحيح');
+  await rpc('ms_device_sale_request',{t:token,p_serial_id:sid,p_sale_price:price,p_sale_date:$('saleReqDate').value||null});
+  $('saleReqSerial').value='';$('saleReqPrice').value='';
+  $('deviceSaleRequestMsg').textContent='تم إرسال طلب خروج الجهاز للمدير. لن يتغير المخزون قبل الموافقة.';
+ }catch(e){const m={device_not_found:'الجهاز غير موجود.',device_not_in_stock:'الجهاز لم يعد متاحًا بالمخزون.',invalid_sale_price:'اكتب سعر بيع صحيح.',staff_only:'الطلب متاح للموظف فقط.'};$('deviceSaleRequestMsg').textContent=m[e.message]||e.message}
+}
+$('sendDeviceSaleRequest').onclick=sendDeviceSaleRequest;
+async function loadDeviceSaleRequests(){
+ if(me?.role!=='admin')return;
+ const wrap=$('deviceSaleRequestsAdmin'),list=$('deviceSaleRequestsAdminList');wrap.classList.remove('hidden');list.innerHTML='<div class="muted">جاري تحميل الطلبات...</div>';
+ try{
+  const a=await rpc('ms_device_sale_requests',{t:token});
+  if(!Array.isArray(a)||!a.length){list.innerHTML='<div class="empty">لا توجد طلبات خروج معلقة.</div>';return}
+  list.innerHTML=a.map(x=>'<article class="product-card" style="cursor:default;margin-bottom:10px"><b>طلب خروج #'+esc(x.id)+' — '+esc(x.employee||'موظف')+'</b><div class="meta">'+esc(x.model||'')+' · '+esc(x.serial||'')+' · '+esc(x.storage||'')+'</div><div class="meta">سعر البيع: <b>'+esc(x.sale_price)+'</b> · التاريخ: '+esc(x.sale_date||'—')+'</div><div class="row" style="margin-top:10px"><button type="button" data-sale-approve="'+Number(x.id)+'">موافقة على الخروج</button><button type="button" class="secondary" data-sale-reject="'+Number(x.id)+'">رفض</button></div></article>').join('');
+  list.querySelectorAll('[data-sale-approve]').forEach(b=>b.onclick=()=>decideDeviceSaleRequest(Number(b.dataset.saleApprove),true));
+  list.querySelectorAll('[data-sale-reject]').forEach(b=>b.onclick=()=>decideDeviceSaleRequest(Number(b.dataset.saleReject),false));
+ }catch(e){list.innerHTML='<div class="muted">تعذر تحميل طلبات الخروج: '+esc(e.message)+'</div>'}
+}
+async function decideDeviceSaleRequest(id,approve){
+ try{
+  const note=approve?null:(prompt('سبب الرفض (اختياري):')||null);
+  if(!approve&&!confirm('هل تريد رفض طلب خروج الجهاز؟'))return;
+  await rpc('ms_device_sale_decide',{t:token,p_request_id:id,p_approve:approve,p_note:note});
+  await loadDeviceSaleRequests();if(approve)await loadCounts();
+ }catch(e){const m={device_not_in_stock:'الجهاز لم يعد متاحًا بالمخزون.',request_already_reviewed:'تمت مراجعة الطلب بالفعل.',cannot_review_own_request:'لا يمكن اعتماد طلبك بنفسك.'};alert(m[e.message]||e.message)}
+}
+$('refreshDeviceSaleRequests').onclick=loadDeviceSaleRequests;
 
 async function loadDailyHistory(){
  if(me?.role!=='admin')return;
