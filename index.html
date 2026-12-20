@@ -460,18 +460,31 @@ $('startImeiOcr').onclick=async()=>{
 };
 $('stopImeiOcr').onclick=stopImeiOcr;
 $('captureImeiOcr').onclick=async()=>{
- const video=$('imeiOcrVideo'),canvas=$('imeiOcrCanvas'),ctx=canvas.getContext('2d');
+ const video=$('imeiOcrVideo'),canvas=$('imeiOcrCanvas'),ctx=canvas.getContext('2d',{willReadFrequently:true});
  if(!video.videoWidth){$('imeiOcrMsg').textContent='انتظر حتى تظهر صورة الكاميرا.';return}
- canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0,canvas.width,canvas.height);
- $('captureImeiOcr').disabled=true;$('imeiOcrMsg').textContent='جاري قراءة الأرقام المطبوعة...';
+ $('captureImeiOcr').disabled=true;$('imeiOcrMsg').textContent='جاري تحسين الصورة وقراءة الأرقام...';
  try{
   if(!window.Tesseract)throw Error('مكتبة قراءة النص غير متاحة. تحقق من الإنترنت.');
-  const result=await Tesseract.recognize(canvas,'eng');
+  const w=video.videoWidth,h=video.videoHeight;
+  // ركّز على الجزء الأوسط من الصورة لتقليل الخلفية والكتابة المحيطة.
+  const cw=Math.floor(w*.88),ch=Math.floor(h*.55),sx=Math.floor((w-cw)/2),sy=Math.floor((h-ch)/2);
+  canvas.width=cw*3;canvas.height=ch*3;
+  ctx.drawImage(video,sx,sy,cw,ch,0,0,canvas.width,canvas.height);
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),data=pixels.data;
+  for(let i=0;i<data.length;i+=4){
+   const gray=Math.round(data[i]*.299+data[i+1]*.587+data[i+2]*.114);
+   const v=gray>165?255:0;data[i]=data[i+1]=data[i+2]=v;
+  }
+  ctx.putImageData(pixels,0,0);
+  const result=await Tesseract.recognize(canvas,'eng',{
+   tessedit_char_whitelist:'0123456789',
+   tessedit_pageseg_mode:'6',
+   preserve_interword_spaces:'1'
+  });
   const raw=String(result.data.text||'').replace(/[Oo]/g,'0').replace(/[Il|]/g,'1');
-  const matches=raw.match(/\d[\d\s-]{13,25}\d/g)||[];
-  const candidates=matches.map(x=>x.replace(/\D/g,'')).filter(x=>x.length===15);
-  const imei=candidates[0]||raw.replace(/\D/g,'').match(/\d{15}/)?.[0];
-  if(!imei)throw Error('لم أتعرف على رقم مكوّن من 15 رقمًا. قرّب الكاميرا من الرقم وحاول مرة أخرى.');
+  const digitRuns=raw.match(/\d{15,}/g)||[];
+  const imei=digitRuns.map(x=>x.slice(0,15)).find(x=>x.length===15);
+  if(!imei)throw Error('لم أتعرف على الرقم. ضع رقم IMEI وحده داخل منتصف الصورة، قرّب الكاميرا وثبّتها ثم أعد المحاولة.');
   $('newReqSerial').value=imei;$('imeiOcrMsg').textContent='تمت قراءة IMEI: '+imei+' — راجعه قبل إرسال الطلب.';await stopImeiOcr();
  }catch(e){$('imeiOcrMsg').textContent=e.message}finally{$('captureImeiOcr').disabled=false}
 };
