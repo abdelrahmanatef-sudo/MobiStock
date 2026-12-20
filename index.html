@@ -37,7 +37,7 @@ html,body{touch-action:pan-x pan-y}button,a,input,select,textarea,[role="button"
 <div class="tabs"><button class="active" data-tab="products">المخزون</button><button data-tab="devices" id="devicesTab">إدارة الأجهزة</button><button data-tab="counts">الجرد اليومي</button><button data-tab="users" id="usersTab">المستخدمون</button><button data-tab="settings">الإعدادات</button></div>
 <div id="productsPane"><div class="between"><h2>الأصناف والمخزون</h2><div class="row"><button class="secondary" id="refreshProducts">تحديث</button><button class="secondary" id="exportExcelBtn">تصدير Excel</button><button class="secondary" id="importExcelBtn">استيراد Excel</button><input id="excelFileInput" type="file" accept=".xlsx,.xls" class="hidden"><button id="addProductBtn">إضافة صنف</button></div></div><input id="productSearch" placeholder="ابحث بالاسم أو الكود أو التصنيف..." style="margin:8px 0 14px"><div class="card editor-card hidden" id="productEditor"><h3 id="productEditorTitle">إضافة صنف جديد</h3><input id="productId" type="hidden"><div class="formgrid"><div><label>كود الصنف</label><input id="productCode" placeholder="مثال: IPH-001"></div><div><label>اسم الصنف</label><input id="productName" placeholder="اسم المنتج أو الجهاز"></div><div><label>التصنيف</label><input id="productCategory" placeholder="مثال: iPhone"></div><div><label>السعر</label><input id="productPrice" type="number" min="0" step="0.01" placeholder="0"></div><div><label>نوع الصنف</label><select id="productKind"><option value="qty">كمية</option><option value="dev">أجهزة بسيريال</option></select></div><div id="productQtyWrap"><label>الكمية</label><input id="productQty" type="number" min="0" step="1" value="0"></div></div><p id="productQtyHelp" class="muted">في الأجهزة ذات السيريال، الكمية تُحسب من أرقام السيريال المسجلة.</p><div class="row"><button id="saveProductBtn">حفظ الصنف</button><button class="secondary" id="cancelProductBtn" type="button">إلغاء</button></div><div id="productMsg"></div></div><div id="productCards" class="product-cards"></div><div id="productDetail" class="card section hidden"><div class="between"><div><h3 id="productDetailTitle"></h3><p id="productDetailMeta" class="muted"></p></div><button class="secondary" id="closeProductDetail">رجوع للأصناف</button></div><div id="productDetailContent"></div></div><div id="productsBody" class="hidden"></div><div id="productsMsg" class="muted"></div><div id="excelMsg" class="muted" role="status" aria-live="polite"></div></div>
 <div id="devicesPane" class="hidden">
-<div class="between"><div><h2>إدارة الأجهزة</h2><p class="muted">كل جهاز له كود مستقل وسيريال مستقل، والأجهزة تتجمع في المخزون حسب الموديل.</p></div><div class="row"><button class="secondary" id="downloadDeviceTemplateBtn">تحميل قالب Excel</button><button id="newDeviceBtn">إضافة جهاز</button></div></div><p class="muted">أضف كل جهاز بكوده الخاص وسيرياله. لو عندك 30 جهاز iPhone 11، تسجل 30 كود جهاز و30 سيريال، وكلهم يظهروا داخل مجموعة iPhone 11.</p>
+<div class="between"><div><h2>إدارة الأجهزة</h2><p class="muted">كل جهاز له كود مستقل وسيريال مستقل، والأجهزة تتجمع في المخزون حسب الموديل.</p></div><div class="row"><button class="secondary" id="downloadDeviceTemplateBtn">تحميل قالب Excel</button><button class="secondary" id="importLegacyDevicesBtn">استيراد أكواد قديمة من Excel</button><input id="legacyDevicesFile" type="file" accept=".xlsx,.xls" class="hidden"><button id="newDeviceBtn">إضافة جهاز</button></div></div><p class="muted">أضف كل جهاز بكوده الخاص وسيرياله. لو عندك 30 جهاز iPhone 11، تسجل 30 كود جهاز و30 سيريال، وكلهم يظهروا داخل مجموعة iPhone 11.</p>
 <div class="card editor-card hidden" id="deviceEditor">
 <h3 id="deviceEditorTitle">إضافة جهاز</h3><input id="deviceSerialId" type="hidden">
 <div class="formgrid">
@@ -112,15 +112,66 @@ $('downloadDeviceTemplateBtn').onclick=()=>{
   try{
     if(typeof XLSX==='undefined')throw Error('مكتبة Excel لم يتم تحميلها، حدّث الصفحة وحاول مرة أخرى');
     const wb=XLSX.utils.book_new();
-    const devices=[['كود النوع','الموديل','السيريال','المساحة','صحة البطارية','حالة الضريبة','سعر الجهاز','سعر الشراء','تاريخ آخر حركة','حالة الجهاز']];
+    const devices=[['كود الجهاز','الموديل','السيريال','المساحة','صحة البطارية','حالة الضريبة','سعر الجهاز','سعر الشراء','تاريخ آخر حركة','حالة الجهاز']];
     const ds=XLSX.utils.aoa_to_sheet(devices);
     ds['!cols']=[{wch:18},{wch:24},{wch:26},{wch:16},{wch:18},{wch:18},{wch:16},{wch:16},{wch:20},{wch:18}];
     XLSX.utils.book_append_sheet(wb,ds,'الأجهزة');
     const slug=(me.tenant_slug||me.tenant_name||'MobiStock').toString().replace(/[^a-z0-9_-]/gi,'_');
     XLSX.writeFile(wb,'MobiStock_'+slug+'_Import_Template.xlsx');
-    msg('devicesMsg','تم تنزيل قالب الأجهزة بالأعمدة العشرة المطلوبة.',true);
+    msg('devicesMsg','تم تنزيل قالب الأجهزة. اكتب كود كل جهاز القديم في عمود «كود الجهاز»، وكل صف يمثل جهازًا واحدًا.',true);
   }catch(e){msg('devicesMsg',e.message)}
 };
+// استيراد الأكواد القديمة: كل صف ينشئ جهازًا مستقلًا بكوده وسيرياله.
+$('importLegacyDevicesBtn').onclick=()=>{if(me?.role!=='admin'){msg('devicesMsg','الاستيراد متاح لمدير المحل فقط');return}$('legacyDevicesFile').click()};
+$('legacyDevicesFile').onchange=async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    if(me?.role!=='admin')throw Error('الاستيراد متاح لمدير المحل فقط');
+    if(typeof XLSX==='undefined')throw Error('مكتبة Excel لم يتم تحميلها، حدّث الصفحة وحاول مرة أخرى');
+    if(!/\\.xlsx?$/i.test(file.name))throw Error('اختر ملف Excel بصيغة XLSX أو XLS');
+    msg('devicesMsg','جاري قراءة ملف الأكواد القديمة...',true);
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+    const sheet=wb.Sheets['الأجهزة']||wb.Sheets['Devices']||wb.Sheets[wb.SheetNames[0]];
+    if(!sheet)throw Error('الملف لا يحتوي على ورقة بيانات');
+    const rows=normalizedRows(sheet).map((r,i)=>({
+      row:i+2,
+      code:String(rowValue(r,['كود الجهاز','device_code','code','كود الصنف','الكود'])).trim(),
+      model:String(rowValue(r,['الموديل','اسم الموديل','model','اسم الصنف'])).trim(),
+      serial:String(rowValue(r,['السيريال','الرقم التسلسلي','serial','imei'])).trim(),
+      storage:String(rowValue(r,['المساحة','السعة','storage'])).trim(),
+      battery:rowValue(r,['صحة البطارية','البطارية','battery'])===''?null:Number(rowValue(r,['صحة البطارية','البطارية','battery'])),
+      tax:['true','1','yes','نعم','ضريبة','عليه ضريبة'].includes(String(rowValue(r,['حالة الضريبة','الضريبة','tax'])).trim().toLowerCase()),
+      price:rowValue(r,['سعر الجهاز','السعر','device_price'])===''?null:Number(rowValue(r,['سعر الجهاز','السعر','device_price'])),
+      cost:rowValue(r,['سعر الشراء','تكلفة الشراء','cost_price'])===''?null:Number(rowValue(r,['سعر الشراء','تكلفة الشراء','cost_price'])),
+      last:excelDate(rowValue(r,['تاريخ آخر حركة','آخر حركة','last_movement'])),
+      status:['sold','مباع','تم البيع'].includes(String(rowValue(r,['حالة الجهاز','الحالة','status'])).trim().toLowerCase())?'sold':'in_stock'
+    })).filter(x=>x.code||x.model||x.serial);
+    if(!rows.length)throw Error('لا توجد أجهزة في الملف');
+    if(rows.length>1000)throw Error('الحد الأقصى 1000 جهاز في الملف الواحد');
+    const seenCodes=new Set(),seenSerials=new Set();
+    for(const x of rows){
+      if(!x.code||!x.model||!x.serial)throw Error('راجع الصف '+x.row+': كود الجهاز والموديل والسيريال حقول إجبارية');
+      if(seenCodes.has(x.code.toLowerCase()))throw Error('كود مكرر داخل الملف: '+x.code);
+      if(seenSerials.has(x.serial.toLowerCase()))throw Error('سيريال مكرر داخل الملف: '+x.serial);
+      seenCodes.add(x.code.toLowerCase());seenSerials.add(x.serial.toLowerCase());
+      if(x.battery!==null&&(!Number.isFinite(x.battery)||x.battery<0||x.battery>100))throw Error('صحة البطارية غير صحيحة في الصف '+x.row);
+      if(x.price!==null&&(!Number.isFinite(x.price)||x.price<0))throw Error('سعر الجهاز غير صحيح في الصف '+x.row);
+      if(x.cost!==null&&(!Number.isFinite(x.cost)||x.cost<0))throw Error('سعر الشراء غير صحيح في الصف '+x.row);
+    }
+    if(!confirm('سيتم إضافة '+rows.length+' جهازًا باستخدام الأكواد القديمة كما هي. لن يتم حذف أو استبدال أي بيانات موجودة. هل تريد المتابعة؟'))return;
+    let added=0;const errors=[];
+    for(const x of rows){
+      try{
+        await rpc('ms_admin_device_create',{t:token,p_code:x.code,p_model:x.model,p_category:x.model.split(/\\s+/)[0]||'',p_price:x.price??0,p_serial:x.serial,p_storage:x.storage,p_battery:x.battery,p_tax:x.tax,p_device_price:x.price,p_last_movement:x.last||null,p_status:x.status,p_cost_price:x.cost});
+        added++;
+      }catch(err){errors.push('صف '+x.row+' ('+x.code+'): '+(err.message||'تعذر الاستيراد'))}
+    }
+    await loadDeviceProducts();
+    msg('devicesMsg',errors.length?'تمت إضافة '+added+' من '+rows.length+' جهاز. لم تتم إضافة '+errors.length+' صف بسبب أخطاء: '+errors.slice(0,5).join(' | '):'تم استيراد '+added+' جهاز بنجاح بالأكواد القديمة كما هي.',errors.length===0);
+  }catch(err){msg('devicesMsg',err.message||'تعذر استيراد الملف')}
+  finally{e.target.value=''}
+};
+
 let deviceProducts=[],deviceRows=[];
 function fillDeviceProductOptions(selectedId=''){
   const opts=deviceProducts.map(p=>'<option value="'+p.id+'">'+esc(p.code)+' — '+esc(p.name)+'</option>').join('');
