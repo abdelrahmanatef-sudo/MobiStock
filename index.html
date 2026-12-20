@@ -531,7 +531,6 @@ async function loadCounts(){
   $('startDailyCount').classList.toggle('hidden',me?.role!=='admin');
   $('deviceAddRequestStaff').classList.toggle('hidden',me?.role!=='staff');
   $('deviceSaleRequestStaff').classList.toggle('hidden',me?.role!=='staff');
-  if(me?.role==='staff')await loadStaffDeviceOptions();
   $('dailyCountStatus').textContent='جاري تحميل حالة الجرد...';
   $('dailyCountProducts').innerHTML='';$('dailyCountActions').style.display='none';$('dailyCountModeWrap').classList.add('hidden');$('dailyCountResults').innerHTML='';
   dailyTask=await rpc('ms_daily_count_get',{t:token});
@@ -547,8 +546,8 @@ async function loadCounts(){
   if(dailyTask.my_status==='completed'){$('dailyCountStatus').innerHTML='<b>تم تسجيل انتهاء الجرد الخاص بك بنجاح.</b><div class="muted">الجرد يظل مفتوحًا حتى ينهي باقي الموظفين المحددين. يمكنك استخدام طلبات الأجهزة بالأسفل.</div>'+requested+assigneeInfo;return}
   $('dailyCountStatus').innerHTML='<b>أنت مُكلّف بتنفيذ هذا الجرد.</b>'+requested+assigneeInfo;
   $('deviceAddRequestStaff').classList.remove('hidden');
-  dailyProducts=await rpc('ms_products',{t:token,q:''});
-  for(const p of dailyProducts){if(p.kind==='dev'){const detail=await rpc('ms_product',{t:token,p_id:p.id});p.dailySerialDetails=(detail?.serial_details||[]).filter(x=>x.status==='in_stock');p.dailySerials=p.dailySerialDetails.map(x=>x.serial);p.dailyCheckedSerials=[]}}
+  dailyProducts=await rpc('ms_daily_count_inventory',{t:token});
+  dailyProducts=(Array.isArray(dailyProducts)?dailyProducts:[]).map(p=>({...p,dailySerialDetails:(p.kind==='dev'?(p.serial_details||[]):[]),dailySerials:(p.serial_details||[]).map(x=>x.serial),dailyCheckedSerials:[]}));
   dailyCountMode=$('dailyCountMode').value||'serial';renderDailyCountInputs();$('dailyModelOptions').innerHTML=[...new Set(dailyProducts.filter(p=>p.kind==='dev').map(p=>p.name).filter(Boolean))].map(n=>'<option value="'+esc(n)+'"></option>').join('');
   $('dailyCountModeWrap').classList.toggle('hidden',!dailyProducts.some(p=>p.kind==='dev'));
   $('dailyCountActions').style.display='block';
@@ -691,16 +690,22 @@ $('refreshCountDevices').onclick=refreshCountDevicesSafely;
 $('refreshDeviceAddRequests').onclick=loadDeviceAddRequests;
 
 
+let staffDeviceOptionsLoaded=false,staffDeviceOptionsLoading=null;
 async function loadStaffDeviceOptions(){
- try{
-  const products=await rpc('ms_products',{t:token,q:''});const opts=[];
-  for(const p of products.filter(x=>x.kind==='dev')){
-   const d=await rpc('ms_product',{t:token,p_id:p.id});
-   for(const s of (d?.serial_details||[]).filter(x=>x.status==='in_stock'))opts.push({id:s.id,label:(s.model||p.name)+' — '+s.serial+' — '+(s.storage||'')});
-  }
-  $('saleReqSerial').innerHTML='<option value="">اختر الجهاز</option>'+opts.map(x=>'<option value="'+Number(x.id)+'">'+esc(x.label)+'</option>').join('');
- }catch(e){$('deviceSaleRequestMsg').textContent='تعذر تحميل الأجهزة: '+e.message}
+ if(staffDeviceOptionsLoaded)return;
+ if(staffDeviceOptionsLoading)return staffDeviceOptionsLoading;
+ staffDeviceOptionsLoading=(async()=>{
+  try{
+   const products=await rpc('ms_daily_count_inventory',{t:token});
+   const opts=(Array.isArray(products)?products:[]).filter(p=>p.kind==='dev').flatMap(p=>(p.serial_details||[]).map(s=>({id:s.id,label:(s.model||p.name)+' — '+s.serial+' — '+(s.storage||'')})));
+   $('saleReqSerial').innerHTML='<option value="">اختر الجهاز</option>'+opts.map(x=>'<option value="'+Number(x.id)+'">'+esc(x.label)+'</option>').join('');
+   staffDeviceOptionsLoaded=true;
+  }catch(e){$('deviceSaleRequestMsg').textContent='تعذر تحميل الأجهزة: '+e.message}
+  finally{staffDeviceOptionsLoading=null}
+ })();
+ return staffDeviceOptionsLoading;
 }
+$('saleReqSerial').addEventListener('focus',loadStaffDeviceOptions);
 async function sendDeviceSaleRequest(){
  try{
   const sid=Number($('saleReqSerial').value);
