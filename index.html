@@ -542,8 +542,8 @@ async function loadCounts(){
    renderDailyCountResults(dailyTask.results||[]);if(me?.role==='admin'){await loadDeviceAddRequests();await loadDeviceEditRequests();await loadDeviceSaleRequests()}return;
   }
   const requested='<div class="muted">طلب الجرد: '+esc(dailyTask.requested_by||'المدير')+' · '+new Date(dailyTask.requested_at).toLocaleString('ar-EG')+'</div>';
-  if(me?.role==='admin'){$('dailyCountStatus').innerHTML='<b>الجرد مفتوح — متابعة إنجاز الموظفين.</b>'+requested+assigneeInfo; $('deviceAddRequestStaff').classList.add('hidden');$('deviceSaleRequestStaff').classList.add('hidden'); await loadDeviceAddRequests();await loadDeviceEditRequests();await loadDeviceSaleRequests(); return}
-  if(dailyTask.my_status==='completed'){$('dailyCountStatus').innerHTML='<b>تم تسجيل انتهاء الجرد الخاص بك بنجاح.</b><div class="muted">الجرد يظل مفتوحًا حتى ينهي باقي الموظفين المحددين. يمكنك استخدام طلبات الأجهزة بالأسفل.</div>'+requested+assigneeInfo;return}
+  if(me?.role==='admin'){$('dailyCountStatus').innerHTML='<b>الجرد مفتوح — متابعة إنجاز الموظفين.</b>'+requested+assigneeInfo;if(Array.isArray(dailyTask.partial_results)&&dailyTask.partial_results.length)renderDailyCountResults(dailyTask.partial_results);$('deviceAddRequestStaff').classList.add('hidden');$('deviceSaleRequestStaff').classList.add('hidden'); await loadDeviceAddRequests();await loadDeviceEditRequests();await loadDeviceSaleRequests(); return}
+  if(dailyTask.my_status==='completed'){$('dailyCountStatus').innerHTML='<b>تم تسجيل انتهاء الجرد الخاص بك بنجاح.</b><div class="muted">الجرد يظل مفتوحًا حتى ينهي باقي الموظفين المحددين. يمكنك استخدام طلبات الأجهزة بالأسفل.</div>'+requested+assigneeInfo;if(Array.isArray(dailyTask.my_results)&&dailyTask.my_results.length)renderDailyCountResults([{employee:me?.display_name||'أنت',results:dailyTask.my_results}]);return}
   $('dailyCountStatus').innerHTML='<b>أنت مُكلّف بتنفيذ هذا الجرد.</b>'+requested+assigneeInfo;
   $('deviceAddRequestStaff').classList.remove('hidden');
   dailyProducts=await rpc('ms_daily_count_inventory',{t:token});
@@ -747,6 +747,22 @@ async function loadDailyHistory(){
   renderDailyHistory(Array.isArray(history)?history:[]);
  }catch(e){$('dailyHistoryStatus').textContent='تعذر تحميل سجل الجرد: '+e.message}
 }
+function dailyCountNotesHtml(x){
+ if(x.kind!=='dev')return '—';
+ const devices=Array.isArray(x.missing_devices)?x.missing_devices:[];
+ const serials=Array.isArray(x.missing)?x.missing:[];
+ const missingCount=Number(x.missing_count??(devices.length||serials.length));
+ let missingHtml='';
+ if(devices.length){
+  missingHtml='<div style="margin-bottom:6px"><b style="color:#b42318">أجهزة غير موجودة ('+missingCount+')</b><ul style="margin:4px 0;padding-right:20px">'+devices.map(d=>'<li><b>'+esc(d.model||x.name||'—')+'</b> — '+esc(d.serial||'—')+(d.storage?' · '+esc(d.storage):'')+(d.color?' · '+esc(d.color):'')+(d.battery!==null&&d.battery!==undefined?' · بطارية '+esc(d.battery)+'%':'')+'</li>').join('')+'</ul></div>';
+ }else if(serials.length){
+  missingHtml='<div style="margin-bottom:6px"><b style="color:#b42318">أجهزة غير موجودة ('+serials.length+')</b>: '+esc(serials.join('، '))+'</div>';
+ }else{
+  missingHtml='<div style="color:#067647">كل الأجهزة المسجلة موجودة ✓</div>';
+ }
+ const unknown=Array.isArray(x.unknown)?x.unknown:[];
+ return missingHtml+(unknown.length?'<div><b>سيريالات غير مسجلة:</b> '+esc(unknown.join('، '))+'</div>':'');
+}
 function renderDailyHistory(history){
  if(!history.length){$('dailyHistoryStatus').textContent='لا توجد عمليات جرد سابقة لهذا المحل.';return}
  $('dailyHistoryStatus').textContent='عدد عمليات الجرد المسجلة: '+history.length;
@@ -756,16 +772,19 @@ function renderDailyHistory(history){
   const grouped=raw.length&&raw[0]?.results?raw:[];
   const items=grouped.length?grouped.flatMap(g=>(g.results||[]).map(x=>({...x,employee:g.employee}))):raw;
   const total=items.reduce((sum,x)=>sum+Number(x.counted||0),0);
-  const rows=items.map(x=>'<tr><td>'+esc(x.employee||'—')+'</td><td>'+esc(x.name||'—')+'</td><td>'+esc(x.code||'—')+'</td><td>'+esc(x.mode==='serial'?'بالسيريالات':'بالعدد')+'</td><td>'+esc(x.counted??0)+'</td><td>'+(x.kind==='dev'&&x.mode==='serial'?'ناقص: '+esc((x.missing||[]).join('، ')||'لا يوجد')+'<br>غير مسجل: '+esc((x.unknown||[]).join('، ')||'لا يوجد'):'—')+'</td></tr>').join('');
+  const missingTotal=items.reduce((sum,x)=>sum+Number(x.missing_count??(Array.isArray(x.missing)?x.missing.length:0)),0);
+  const rows=items.map(x=>'<tr><td>'+esc(x.employee||'—')+'</td><td>'+esc(x.name||'—')+'</td><td>'+esc(x.code||'—')+'</td><td>'+esc(x.mode==='serial'?'بالسيريالات':'بالعدد')+'</td><td>'+esc(x.counted??0)+'</td><td>'+dailyCountNotesHtml(x)+'</td></tr>').join('');
   const completed=task.status==='completed';
-  return '<article class="product-card" style="cursor:default;margin-bottom:12px"><div class="between"><div><b>جرد #'+esc(task.id)+'</b><div class="meta">'+new Date(task.requested_at).toLocaleString('ar-EG')+'</div></div><span class="badge">'+(completed?'مكتمل':'مفتوح')+'</span></div><div class="meta" style="margin-top:8px">طلبه: '+esc(task.requested_by||'—')+' · أنهى الجرد: '+esc(task.completed_by||'لم يُغلق بعد')+(task.completed_at?' · '+new Date(task.completed_at).toLocaleString('ar-EG'):'')+'</div><div class="meta">الموظفون: '+(assignees.length?assignees.map(a=>esc(a.name)+' — '+(a.status==='completed'?'أنهى الجرد':'لم ينهِ بعد')).join(' · '):'جرد قديم بدون تكليف محدد')+'</div><div class="meta">عدد الأصناف: '+items.length+' · مجموع الأعداد الفعلية: '+total+'</div>'+(items.length?'<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">عرض تفاصيل الأصناف</summary><div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>الموظف</th><th>الصنف</th><th>الكود</th><th>طريقة الجرد</th><th>المعدود</th><th>الملاحظات</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>':'<div class="meta">لا توجد تفاصيل محفوظة لهذه العملية.</div>')+'</article>';
+  return '<article class="product-card" style="cursor:default;margin-bottom:12px"><div class="between"><div><b>جرد #'+esc(task.id)+'</b><div class="meta">'+new Date(task.requested_at).toLocaleString('ar-EG')+'</div></div><span class="badge">'+(completed?'مكتمل':'مفتوح')+'</span></div><div class="meta" style="margin-top:8px">طلبه: '+esc(task.requested_by||'—')+' · أنهى الجرد: '+esc(task.completed_by||'لم يُغلق بعد')+(task.completed_at?' · '+new Date(task.completed_at).toLocaleString('ar-EG'):'')+'</div><div class="meta">الموظفون: '+(assignees.length?assignees.map(a=>esc(a.name)+' — '+(a.status==='completed'?'أنهى الجرد':'لم ينهِ بعد')).join(' · '):'جرد قديم بدون تكليف محدد')+'</div><div class="meta">عدد الأصناف: '+items.length+' · مجموع الأعداد الفعلية: '+total+' · أجهزة غير موجودة: '+missingTotal+'</div>'+(items.length?'<details style="margin-top:10px" open><summary style="cursor:pointer;font-weight:600">عرض تفاصيل الأصناف والفروقات</summary><div class="tablewrap" style="margin-top:10px"><table><thead><tr><th>الموظف</th><th>الصنف</th><th>الكود</th><th>طريقة الجرد</th><th>المعدود</th><th>الأجهزة والفروقات</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>':'<div class="meta">لا توجد تفاصيل محفوظة لهذه العملية.</div>')+'</article>';
  }).join('');
 }
 $('refreshDailyHistory').onclick=loadDailyHistory;
 function renderDailyCountResults(results){
  const raw=Array.isArray(results)?results:[];const grouped=raw.length&&raw[0]?.results?raw:[];const items=grouped.length?grouped.flatMap(g=>(g.results||[]).map(x=>({...x,employee:g.employee}))):raw;
- const rows=items.map(x=>'<tr><td>'+esc(x.employee||'—')+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.counted)+'</td><td>'+(x.kind==='dev'?'ناقص: '+esc((x.missing||[]).join('، ')||'لا يوجد')+'<br>غير مسجل: '+esc((x.unknown||[]).join('، ')||'لا يوجد'):'—')+'</td></tr>').join('');
- $('dailyCountResults').innerHTML='<h3>نتيجة الجرد</h3><div class="tablewrap"><table><thead><tr><th>الموظف</th><th>الصنف</th><th>الكود</th><th>المعدود</th><th>الملاحظات</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+ if(!items.length){$('dailyCountResults').innerHTML='';return}
+ const missingTotal=items.reduce((sum,x)=>sum+Number(x.missing_count??(Array.isArray(x.missing)?x.missing.length:0)),0);
+ const rows=items.map(x=>'<tr><td>'+esc(x.employee||'—')+'</td><td>'+esc(x.name||'—')+'</td><td>'+esc(x.code||'—')+'</td><td>'+esc(x.counted??0)+'</td><td>'+dailyCountNotesHtml(x)+'</td></tr>').join('');
+ $('dailyCountResults').innerHTML='<h3>نتيجة الجرد</h3><div class="meta" style="margin-bottom:8px">إجمالي الأجهزة غير الموجودة: <b style="color:'+(missingTotal?'#b42318':'#067647')+'">'+missingTotal+'</b></div><div class="tablewrap"><table><thead><tr><th>الموظف</th><th>الموديل / الصنف</th><th>الكود</th><th>المعدود</th><th>الأجهزة والفروقات</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 async function openDailyAssignmentPicker(){
  try{
