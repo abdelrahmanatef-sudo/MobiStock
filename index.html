@@ -482,7 +482,7 @@ function renderDailyCountInputs(){
   modelGroups.forEach(g=>{
    const card=root.querySelector('[data-count-model-card="'+g.key+'"]'),list=root.querySelector('[data-count-model-list="'+g.key+'"]');if(!card||!list)return;
    const entries=q?g.devices.filter(e=>matches(e,q)):g.devices;total+=entries.length;card.style.display=entries.length?'':'none';
-   if(q){list.classList.remove('hidden');list.dataset.open='1';list.dataset.loaded='1';list.dataset.offset='0';append(g,list,entries)}
+   if(q){list.classList.remove('hidden');list.dataset.open='1';list.dataset.loaded='1';list.dataset.filter=q;list.dataset.offset='0';append(g,list,entries)}
    else if(list.dataset.open==='1'&&list.dataset.loaded==='1'){list.dataset.offset='0';append(g,list,g.devices);list.classList.remove('hidden')}
    else list.classList.add('hidden');
   });
@@ -498,18 +498,18 @@ function renderDailyCountInputs(){
   if(list.classList.contains('hidden')){list.dataset.open='1';list.classList.remove('hidden');if(list.dataset.loaded!=='1'||list.dataset.filter){list.dataset.offset='0';append(g,list,g.devices);list.dataset.loaded='1';list.dataset.filter=''}}
   else{list.dataset.open='0';list.classList.add('hidden')}
  });
- root.addEventListener('change',e=>{
+ root.onchange=e=>{
   const cb=e.target.closest('[data-daily-present]');if(!cb)return;
   if(cb.checked)dailySelectedSerials.add(cb.dataset.dailyKey);else dailySelectedSerials.delete(cb.dataset.dailyKey);
   const mark=cb.closest('.count-device-row')?.querySelector('.count-device-check');if(mark)mark.textContent=cb.checked?'موجود ✓':'';
   const g=modelGroups.find(x=>x.key===cb.dataset.dailyModel);if(g)progress(g);
- });
- root.addEventListener('click',e=>{
+ };
+ root.onclick=e=>{
   const more=e.target.closest('[data-count-load-more]');if(!more)return;
   const list=more.closest('[data-count-model-list]'),g=modelGroups.find(x=>x.key===list?.dataset.countModelList);if(!g)return;
   const q=$('dailyCountCodeSearch')?.value.trim().toLowerCase()||'';
   append(g,list,q?g.devices.filter(x=>matches(x,q)):g.devices);
- });
+ };
  $('dailyCountCodeSearch')?.addEventListener('input',refreshSearch);
  modelGroups.forEach(progress);
 }
